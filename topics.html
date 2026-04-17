@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="topics.css">
+  <title>Topics – Smart Prep</title>
+</head>
+<body>
+ 
+  <div class="card">
+ 
+    <!-- Header -->
+    <div class="card-header">
+      <h1>Smart Prep</h1>
+      <h4 id="subject-title">Topics</h4>
+    </div>
+ 
+    <!-- Topic List -->
+    <ul id="topic-list" class="topic-list"></ul>
+ 
+    <!-- Error message (shown only if subject is missing or invalid) -->
+    <p id="error-msg" class="error-msg" style="display:none;">
+      No topics found for this subject.
+    </p>
+ 
+    <!-- Back Button -->
+    <div class="divider">— or —</div>
+    <button type="button" class="btn-secondary" id="back-btn">
+      Back to Subjects
+    </button>
+ 
+  </div>
+ 
+  <script>
+    // Read dept and subject from the URL
+    const params  = new URLSearchParams(window.location.search);
+    const dept    = params.get("dept");
+    const subject = params.get("subject") ? decodeURIComponent(params.get("subject")) : null;
+ 
+    // Back button returns to subjects with dept intact
+    document.getElementById("back-btn").addEventListener("click", function () {
+      window.location.href = "subjects.html" + (dept ? "?dept=" + encodeURIComponent(dept) : "");
+    });
+ 
+    // All topics — covers every subject from subjects.html
+    const topics = {
+      // CSE / IT
+      "Data Structures":        ["Arrays", "Stack", "Queue", "Linked List", "Trees", "Graphs", "Hashing"],
+      "DBMS":                   ["SQL", "Normalization", "Transactions", "ER Model", "Indexing", "Joins"],
+      "Operating Systems":      ["Processes", "Scheduling", "Memory Management", "Deadlocks", "File Systems"],
+      "Computer Networks":      ["OSI Model", "TCP/IP", "Routing", "DNS", "HTTP & HTTPS", "Subnetting"],
+      "Algorithms":             ["Sorting", "Searching", "Dynamic Programming", "Greedy Algorithms", "Graph Algorithms"],
+      "Software Engineering":   ["SDLC", "Agile", "UML Diagrams", "Testing", "Design Patterns"],
+ 
+      // ECE
+      "Digital Electronics":    ["Logic Gates", "Flip Flops", "Counters", "Multiplexers", "ADC & DAC"],
+      "Signals & Systems":      ["Fourier Transform", "Laplace Transform", "Z-Transform", "Sampling Theorem"],
+      "Microprocessors":        ["8085 Architecture", "Instruction Set", "Interfacing", "Interrupts"],
+      "Communication Systems":  ["AM & FM Modulation", "Digital Modulation", "Noise", "Antennas"],
+      "VLSI Design":            ["CMOS Logic", "Logic Synthesis", "Timing Analysis", "Memory Design"],
+ 
+      // ME
+      "Thermodynamics":         ["Laws of Thermodynamics", "Heat Transfer", "Carnot Cycle", "Entropy"],
+      "Fluid Mechanics":        ["Bernoulli's Theorem", "Flow Types", "Viscosity", "Pumps & Turbines"],
+      "Machine Design":         ["Stress & Strain", "Gear Design", "Bearings", "Fatigue Analysis"],
+      "Manufacturing Processes":["Casting", "Welding", "Machining", "Forming Processes"],
+      "Engineering Materials":  ["Metal Alloys", "Polymers", "Composites", "Heat Treatment"],
+ 
+      // EEE
+      "Power Systems":          ["Transformers", "Transmission Lines", "Load Flow", "Fault Analysis"],
+      "Control Systems":        ["Transfer Function", "Bode Plot", "Root Locus", "PID Controllers"],
+      "Electrical Machines":    ["DC Motors", "Induction Motors", "Synchronous Machines", "Transformers"],
+      "Power Electronics":      ["Diodes & Rectifiers", "Thyristors", "Inverters", "DC-DC Converters"],
+      "Circuit Theory":         ["KVL & KCL", "Thevenin's Theorem", "AC Circuits", "Resonance"],
+ 
+      // PT
+      "Production Planning":    ["Forecasting", "Scheduling", "Inventory Control", "MRP"],
+      "Manufacturing Technology":["CNC Machining", "Jigs & Fixtures", "Tool Design", "Process Planning"],
+      "Industrial Engineering": ["Work Study", "Ergonomics", "Plant Layout", "Operations Research"],
+      "Quality Control":        ["SPC", "Six Sigma", "ISO Standards", "Inspection Methods"],
+ 
+      // EP
+      "Quantum Mechanics":      ["Wave-Particle Duality", "Schrödinger Equation", "Quantum Numbers", "Tunneling"],
+      "Solid State Physics":    ["Crystal Structure", "Band Theory", "Semiconductors", "Superconductivity"],
+      "Optics":                 ["Interference", "Diffraction", "Polarization", "Lasers & Fibre Optics"],
+      "Electrodynamics":        ["Maxwell's Equations", "Electromagnetic Waves", "Waveguides", "Radiation"]
+    };
+ 
+    const list         = document.getElementById("topic-list");
+    const errMsg       = document.getElementById("error-msg");
+    const subjectTitle = document.getElementById("subject-title");
+ 
+    // Guard: if no subject in URL or subject not in our list, show error
+    if (!subject || !topics[subject]) {
+      errMsg.style.display = "block";
+    } else {
+      // Update subtitle to show which subject was selected
+      subjectTitle.textContent = subject + " — Select a Topic";
+ 
+      // Build topic buttons safely using addEventListener
+      topics[subject].forEach(function (topic) {
+        const li  = document.createElement("li");
+        const btn = document.createElement("button");
+ 
+        btn.textContent = topic;
+        btn.className   = "topic-btn";
+ 
+        // Pass dept, subject, and topic forward to material.html
+        btn.addEventListener("click", function () {
+          window.location.href = "material.html" +
+            "?dept="    + encodeURIComponent(dept    || "") +
+            "&subject=" + encodeURIComponent(subject) +
+            "&topic="   + encodeURIComponent(topic);
+        });
+ 
+        li.appendChild(btn);
+        list.appendChild(li);
+      });
+    }
+  </script>
+ 
+</body>
+</html>

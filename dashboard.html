@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – Smart Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="dashboard.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>Smart Prep</h2>
+        <p>Placement System</p>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html"  class="nav-item active">🏠 Dashboard</a>
+        <a href="department.html" class="nav-item">📚 Topics</a>
+        <a href="performance.html"class="nav-item">📊 Performance</a>
+        <a href="login.html"      class="nav-item logout">🚪 Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+
+      <div class="topbar">
+        <div>
+          <h1 id="welcome-msg">Welcome back! 👋</h1>
+          <p>Ready for today's preparation?</p>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-info">
+            <span class="stat-num" id="stat-tests">0</span>
+            <span class="stat-label">Tests Taken</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⭐</div>
+          <div class="stat-info">
+            <span class="stat-num" id="stat-avg">0%</span>
+            <span class="stat-label">Avg Score</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">⚠️</div>
+          <div class="stat-info">
+            <span class="stat-num" id="stat-weak">0</span>
+            <span class="stat-label">Weak Topics</span>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">🏆</div>
+          <div class="stat-info">
+            <span class="stat-num" id="stat-best">0%</span>
+            <span class="stat-label">Best Score</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+
+        <div class="card-box chart-card">
+          <h3>Progress Overview</h3>
+          <div class="chart-wrap">
+            <canvas id="progressChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3>⚠️ Weak Topics</h3>
+          <ul class="weak-list" id="weak-list"></ul>
+        </div>
+
+        <div class="card-box">
+          <h3>🚀 Quick Start</h3>
+          <div class="quick-links">
+            <button class="quick-btn" onclick="goToSubjects()">
+              <span>📚</span> Study Notes
+            </button>
+            <button class="quick-btn" onclick="window.location.href='performance.html'">
+              <span>📊</span> Analytics
+            </button>
+          </div>
+        </div>
+
+        <div class="card-box recent-card">
+          <h3>📋 Recent Tests</h3>
+          <ul class="recent-list" id="recent-list"></ul>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const userData = JSON.parse(localStorage.getItem("smartprep_user") || "{}");
+    if (userData.fullname) {
+      document.getElementById("welcome-msg").textContent = "Welcome, " + userData.fullname + "! 👋";
+    }
+
+    async function loadDashboard() {
+      let displayScores = [];
+
+      if (userData.email) {
+        try {
+          const res = await fetch("http://localhost:3000/api/test/performance/" + userData.email);
+          const data = await res.json();
+          if (res.ok && data.scores && data.scores.length > 0) {
+            displayScores = data.scores.map(s => ({
+              topic:   s.topic,
+              subject: s.subject,
+              score:   s.score,
+              total:   s.total,
+              pct:     s.pct,
+              date:    new Date(s.createdAt).toLocaleDateString()
+            }));
+          }
+        } catch (err) {
+          console.log("Could not load from server");
+        }
+      }
+
+      if (displayScores.length === 0) {
+        displayScores = JSON.parse(sessionStorage.getItem("smartprep_scores") || "[]");
+      }
+
+      if (displayScores.length === 0) {
+        displayScores = [
+          { topic: "Arrays",      subject: "Data Structures", score: 12, total: 15, pct: 80,  date: "10/04/2026" },
+          { topic: "Stack",       subject: "Data Structures", score: 6,  total: 15, pct: 40,  date: "10/04/2026" },
+          { topic: "SQL",         subject: "DBMS",            score: 9,  total: 15, pct: 60,  date: "10/04/2026" },
+          { topic: "Linked List", subject: "Data Structures", score: 15, total: 15, pct: 100, date: "10/04/2026" }
+        ];
+      }
+
+      const totalTests = displayScores.length;
+      const avgPct     = Math.round(displayScores.reduce((s, r) => s + r.pct, 0) / totalTests);
+      const bestPct    = Math.max(...displayScores.map(r => r.pct));
+      const weakTopics = displayScores.filter(r => r.pct < 60);
+
+      document.getElementById("stat-tests").textContent = totalTests;
+      document.getElementById("stat-avg").textContent   = avgPct + "%";
+      document.getElementById("stat-weak").textContent  = weakTopics.length;
+      document.getElementById("stat-best").textContent  = bestPct + "%";
+
+      // Chart
+      new Chart(document.getElementById("progressChart"), {
+        type: "line",
+        data: {
+          labels: displayScores.map(r => r.topic),
+          datasets: [{
+            label: "Score %",
+            data: displayScores.map(r => r.pct),
+            borderColor: "#2F4156",
+            backgroundColor: "rgba(47,65,86,0.08)",
+            pointBackgroundColor: "#567C8D",
+            pointRadius: 5,
+            tension: 0.4,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" }, grid: { color: "#e8eef2" } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Weak list
+      const weakList = document.getElementById("weak-list");
+      if (weakTopics.length === 0) {
+        weakList.innerHTML = '<li class="no-weak">🎉 No weak areas! Great job!</li>';
+      } else {
+        weakTopics.forEach(function (w) {
+          const li = document.createElement("li");
+          li.className = "weak-item";
+          li.innerHTML = `
+            <div>
+              <span class="weak-topic">${w.topic}</span>
+              <span class="weak-sub">${w.subject}</span>
+            </div>
+            <span class="weak-badge">${w.pct}%</span>
+          `;
+          weakList.appendChild(li);
+        });
+      }
+
+      // Recent tests
+      const recentList = document.getElementById("recent-list");
+      if (displayScores.length === 0) {
+        recentList.innerHTML = '<li style="color:var(--teal);font-size:0.88rem;">No tests yet!</li>';
+      } else {
+        displayScores.slice(0, 4).reverse().forEach(function (r) {
+          const li = document.createElement("li");
+          li.className = "recent-item";
+          const badge = r.pct >= 80 ? "great" : r.pct >= 60 ? "good" : "poor";
+          li.innerHTML = `
+            <div class="recent-info">
+              <span class="recent-topic">${r.topic}</span>
+              <span class="recent-sub">${r.subject} • ${r.date}</span>
+            </div>
+            <span class="recent-score badge-${badge}">${r.pct}%</span>
+          `;
+          recentList.appendChild(li);
+        });
+      }
+    }
+
+    loadDashboard();
+    function goToSubjects() {
+        const userData = JSON.parse(localStorage.getItem("smartprep_user") || "{}");
+        if (userData.department) {
+          window.location.href = "subjects.html?dept=" + userData.department.toLowerCase();
+        } else {
+          window.location.href = "department.html";
+        }
+    }
+  </script>
+</body>
+</html>

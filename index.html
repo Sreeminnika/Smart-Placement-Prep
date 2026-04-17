@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Placement Preparation System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:     #2F4156;
+      --teal:     #567C8D;
+      --sky-blue: #C8D9E6;
+      --beige:    #F5EFEB;
+      --white:    #FFFFFF;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background-color: var(--sky-blue);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 16px;
+      background-image: radial-gradient(circle at 20% 20%, rgba(86,124,141,0.15) 0%, transparent 60%),
+                        radial-gradient(circle at 80% 80%, rgba(47,65,86,0.1) 0%, transparent 60%);
+    }
+
+    .card {
+      background-color: var(--beige);
+      padding: 48px 40px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 8px 32px rgba(47, 65, 86, 0.15);
+      animation: fadeUp 0.4s ease;
+      text-align: center;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .logo { font-size: 2.5rem; margin-bottom: 12px; }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--navy);
+      letter-spacing: 1px;
+      margin-bottom: 8px;
+    }
+
+    p.subtitle {
+      font-size: 0.85rem;
+      color: var(--teal);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 40px;
+    }
+
+    .role-cards {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .role-card {
+      flex: 1;
+      padding: 28px 16px;
+      background-color: var(--white);
+      border: 2px solid var(--sky-blue);
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      text-decoration: none;
+    }
+
+    .role-card:hover {
+      border-color: var(--navy);
+      background-color: var(--navy);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 24px rgba(47,65,86,0.2);
+    }
+
+    .role-card:hover .role-icon,
+    .role-card:hover .role-title,
+    .role-card:hover .role-desc {
+      color: var(--white);
+    }
+
+    .role-icon {
+      font-size: 2.2rem;
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .role-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      color: var(--navy);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .role-desc {
+      font-size: 0.76rem;
+      color: var(--teal);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .footer-text {
+      font-size: 0.78rem;
+      color: var(--teal);
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="logo">🎓</div>
+    <h1>Smart Prep</h1>
+    <p class="subtitle">Placement Preparation System</p>
+
+    <div class="role-cards">
+      <a href="login.html" class="role-card">
+        <span class="role-icon">👨‍🎓</span>
+        <span class="role-title">Student</span>
+        <span class="role-desc">Login & Practice</span>
+      </a>
+
+      <a href="admin-login.html" class="role-card">
+        <span class="role-icon">👨‍🏫</span>
+        <span class="role-title">Admin</span>
+        <span class="role-desc">Manage Notes</span>
+      </a>
+    </div>
+
+    <p class="footer-text">Select your role to continue</p>
+  </div>
+
+</body>
+</html>

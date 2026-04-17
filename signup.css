@@ -1,0 +1,265 @@
+/* ============================================
+   COLOUR PALETTE (from theme)
+   ============================================ */
+:root {
+  --navy:     #2F4156;
+  --teal:     #567C8D;
+  --sky-blue: #C8D9E6;
+  --beige:    #F5EFEB;
+  --white:    #FFFFFF;
+}
+
+/* ============================================
+   GOOGLE FONTS
+   ============================================ */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap');
+
+/* ============================================
+   RESET & BASE
+   ============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Lato', sans-serif;
+  background-color: var(--sky-blue);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+}
+
+/* ============================================
+   CARD — main container
+   ============================================ */
+.card {
+  background-color: var(--beige);
+  padding: 48px 40px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 460px;
+  box-shadow: 0 8px 32px rgba(47, 65, 86, 0.15);
+}
+
+/* ============================================
+   CARD HEADER
+   ============================================ */
+.card-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.card-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  color: var(--navy);
+  letter-spacing: 1px;
+}
+
+.card-header h4 {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.85rem;
+  color: var(--teal);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+/* ============================================
+   FORM GROUP — wraps each label + input pair
+   ============================================ */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+
+/* ============================================
+   INPUTS
+   ============================================ */
+.form-group input[type="text"],
+.form-group input[type="email"],
+.form-group input[type="password"] {
+  width: 100%;
+  padding: 11px 14px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.95rem;
+  color: var(--navy);
+  background-color: var(--white);
+  border: 1.5px solid var(--sky-blue);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.form-group input:focus {
+  border-color: var(--teal);
+}
+
+/* ============================================
+   DROPDOWN (SELECT)
+   ============================================ */
+.form-group select {
+  width: 100%;
+  padding: 11px 14px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.9rem;
+  color: var(--navy);
+  background-color: var(--white);
+  border: 1.5px solid var(--sky-blue);
+  border-radius: 6px;
+  outline: none;
+  cursor: pointer;
+  appearance: none; /* removes default OS arrow */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23567C8D' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  transition: border-color 0.2s ease;
+}
+
+.form-group select:focus {
+  border-color: var(--teal);
+}
+
+/* ============================================
+   INPUT WRAPPER — input + show/hide button row
+   ============================================ */
+.input-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.input-wrapper input {
+  flex: 1; /* input takes all available space */
+}
+
+/* Show / Hide toggle button */
+.toggle-btn {
+  padding: 11px 14px;
+  background-color: var(--white);
+  color: var(--teal);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  border: 1.5px solid var(--sky-blue);
+  border-radius: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.toggle-btn:hover {
+  background-color: var(--teal);
+  color: var(--white);
+}
+
+/* ============================================
+   PASSWORD STRENGTH BAR
+   ============================================ */
+.strength-bar {
+  height: 4px;
+  background-color: var(--sky-blue);
+  border-radius: 2px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.strength-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 2px;
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.strength-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-top: 4px;
+  min-height: 16px; /* prevents layout shift when empty */
+}
+
+/* ============================================
+   PASSWORD MATCH LABEL
+   ============================================ */
+.match-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-top: 6px;
+  min-height: 16px; /* prevents layout shift when empty */
+}
+
+/* ============================================
+   CREATE ACCOUNT BUTTON — primary action
+   ============================================ */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  background-color: var(--navy);
+  color: var(--white);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--teal);
+}
+
+/* ============================================
+   DIVIDER
+   ============================================ */
+.divider {
+  text-align: center;
+  margin: 20px 0;
+  font-size: 0.8rem;
+  color: var(--teal);
+  letter-spacing: 1px;
+}
+
+/* ============================================
+   LOGIN LINK — "Already have an account?"
+   ============================================ */
+.login-link {
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--teal);
+}
+
+.login-link a {
+  color: var(--navy);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1.5px solid var(--navy);
+  padding-bottom: 1px;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.login-link a:hover {
+  color: var(--teal);
+  border-color: var(--teal);
+}

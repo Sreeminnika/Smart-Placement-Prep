@@ -1,0 +1,151 @@
+/*colours used */
+
+/*global variables*/
+:root {
+  --navy:     #2F4156;   /* primary */
+  --teal:     #567C8D;   /* accents */
+  --sky-blue: #C8D9E6;   /* backgrounds */
+  --beige:    #F5EFEB;   /* card background */
+  --white:    #FFFFFF;   /* inputs */
+}
+ 
+/*base and reset*/
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+ 
+body {
+  font-family: 'Lato', sans-serif;
+  background-color: var(--sky-blue);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+ 
+/* ============================================
+   LOGIN CARD
+   ============================================ */
+.card {
+  background-color: var(--beige);
+  padding: 48px 40px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 8px 32px rgba(47, 65, 86, 0.15);
+}
+ 
+/* ============================================
+   HEADING SECTION
+   ============================================ */
+.card-header {
+  text-align: center;
+  margin-bottom: 36px;
+}
+ 
+.card-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  color: var(--navy);
+  letter-spacing: 1px;
+}
+ 
+.card-header h4 {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.85rem;
+  color: var(--teal);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+ 
+/*FORM FIELDS*/
+
+
+
+.form-group {
+  margin-bottom: 20px;
+}
+ 
+.form-group label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--navy);
+  margin-bottom: 8px;
+}
+ 
+.form-group input {
+  width: 100%;
+  padding: 12px 16px;
+  font-family: 'Lato', sans-serif;
+  font-size: 0.95rem;
+  color: var(--navy);
+  background-color: var(--white);
+  border: 1.5px solid var(--sky-blue);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+ 
+.form-group input:focus {
+  border-color: var(--teal);
+}
+ 
+/*BUTTONS */
+
+
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  margin-top: 8px;
+  background-color: var(--navy);
+  color: var(--white);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+ 
+.btn-primary:hover {
+  background-color: var(--teal);
+}
+ 
+.divider {
+  text-align: center;
+  margin: 20px 0;
+  font-size: 0.8rem;
+  color: var(--teal);
+  letter-spacing: 1px;
+}
+ 
+.btn-secondary {
+  width: 100%;
+  padding: 13px;
+  background-color: transparent;
+  color: var(--navy);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: 1.5px solid var(--navy);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+ 
+.btn-secondary:hover {
+  background-color: var(--navy);
+  color: var(--white);
+}

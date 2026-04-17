@@ -1,0 +1,211 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap');
+
+:root {
+  --navy:     #2F4156;
+  --teal:     #567C8D;
+  --sky-blue: #C8D9E6;
+  --beige:    #F5EFEB;
+  --white:    #FFFFFF;
+  --green:    #4caf7d;
+  --red:      #e07070;
+  --orange:   #e0a050;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Lato', sans-serif;
+  background-color: var(--sky-blue);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+  background-image: radial-gradient(circle at 20% 20%, rgba(86,124,141,0.15) 0%, transparent 60%),
+                    radial-gradient(circle at 80% 80%, rgba(47,65,86,0.1) 0%, transparent 60%);
+}
+
+.card {
+  background-color: var(--beige);
+  padding: 48px 40px;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 620px;
+  box-shadow: 0 8px 32px rgba(47, 65, 86, 0.15);
+  animation: fadeUp 0.4s ease;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.card-header {
+  text-align: center;
+  margin-bottom: 28px;
+  padding-bottom: 20px;
+  border-bottom: 2px solid var(--sky-blue);
+}
+
+.card-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  color: var(--navy);
+  letter-spacing: 1px;
+}
+
+.card-header h4 {
+  font-weight: 300;
+  font-size: 0.82rem;
+  color: var(--teal);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+
+/* Score summary */
+.score-summary {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  background-color: var(--white);
+  border: 1.5px solid var(--sky-blue);
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 12px rgba(47,65,86,0.06);
+}
+
+.score-circle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 5px solid var(--sky-blue);
+  flex-shrink: 0;
+  transition: all 0.3s ease;
+}
+
+.score-circle.great { border-color: var(--green); background-color: #e8f7ef; }
+.score-circle.good  { border-color: var(--orange); background-color: #fdf3e7; }
+.score-circle.poor  { border-color: var(--red);   background-color: #fdeaea; }
+
+.score-number { font-size: 1.5rem; font-weight: 700; color: var(--navy); line-height: 1; }
+.score-label  { font-size: 0.68rem; letter-spacing: 2px; text-transform: uppercase; color: var(--teal); margin-top: 4px; }
+
+.score-meta p { color: var(--navy); font-size: 0.95rem; margin-bottom: 6px; line-height: 1.5; }
+.score-topic  { font-size: 0.78rem !important; color: var(--teal) !important; letter-spacing: 1.5px; text-transform: uppercase; }
+
+/* Stats row */
+.stats-row {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.stat-box {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 16px 10px;
+  border-radius: 12px;
+  background-color: var(--white);
+  border: 1.5px solid var(--sky-blue);
+  transition: transform 0.2s ease;
+}
+
+.stat-box:hover { transform: translateY(-2px); }
+.stat-box.correct { border-color: var(--green); background-color: #f0fbf5; }
+.stat-box.wrong   { border-color: var(--red);   background-color: #fdf5f5; }
+.stat-box.skipped { border-color: var(--orange); background-color: #fdf8f0; }
+
+.stat-num   { font-size: 1.8rem; font-weight: 700; color: var(--navy); line-height: 1; }
+.stat-label { font-size: 0.7rem; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); margin-top: 6px; }
+
+/* Review */
+.review-header {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-transform: uppercase;
+  color: var(--navy);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.review-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background-color: var(--sky-blue);
+}
+
+.review-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+  max-height: 320px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--teal) var(--sky-blue);
+}
+
+.review-list::-webkit-scrollbar { width: 5px; }
+.review-list::-webkit-scrollbar-track { background: var(--sky-blue); }
+.review-list::-webkit-scrollbar-thumb { background: var(--teal); }
+
+.review-item {
+  background-color: var(--white);
+  border: 1.5px solid var(--sky-blue);
+  border-radius: 10px;
+  padding: 14px 16px;
+  transition: transform 0.15s ease;
+}
+
+.review-item:hover { transform: translateX(3px); }
+.review-item.correct { border-left: 4px solid var(--green); }
+.review-item.wrong   { border-left: 4px solid var(--red);   }
+.review-item.skipped { border-left: 4px solid var(--orange); }
+
+.review-q   { font-size: 0.88rem; color: var(--navy); margin-bottom: 6px; line-height: 1.5; font-weight: 600; }
+.review-ans { font-size: 0.82rem; color: var(--teal); margin-bottom: 3px; }
+.review-correct-ans { font-size: 0.82rem; color: var(--teal); margin-bottom: 3px; }
+.ans-correct { color: var(--green); font-weight: 700; }
+.ans-wrong   { color: var(--red);   font-weight: 700; }
+.review-badge { font-size: 0.72rem; margin-top: 6px; font-weight: 700; letter-spacing: 0.5px; }
+
+/* Buttons */
+.btn-primary {
+  width: 100%; padding: 14px;
+  background-color: var(--navy); color: var(--white);
+  font-family: 'Lato', sans-serif; font-size: 0.85rem;
+  font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  border: none; border-radius: 8px; cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-primary:hover {
+  background-color: var(--teal);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(47,65,86,0.2);
+}
+
+.divider { text-align: center; margin: 18px 0; font-size: 0.8rem; color: var(--teal); letter-spacing: 1px; }
+
+.btn-secondary {
+  width: 100%; padding: 13px;
+  background-color: transparent; color: var(--navy);
+  font-family: 'Lato', sans-serif; font-size: 0.85rem;
+  font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+  border: 1.5px solid var(--navy); border-radius: 8px; cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover { background-color: var(--navy); color: var(--white); }

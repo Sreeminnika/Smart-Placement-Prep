@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance – Smart Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="performance.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <div class="layout">
+
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <h2>Smart Prep</h2>
+      </div>
+      <nav class="sidebar-nav">
+        <a href="dashboard.html" class="nav-item">🏠 Dashboard</a>
+        <a href="department.html" class="nav-item">📚 Topics</a>
+        <a href="performance.html" class="nav-item active">📊 Performance</a>
+        <a href="login.html" class="nav-item logout">🚪 Logout</a>
+      </nav>
+    </aside>
+
+    <main class="main-content">
+
+      <div class="page-header">
+        <h1>Performance</h1>
+        <p>Your best scores per topic</p>
+      </div>
+
+      <!-- Summary Cards -->
+      <div class="summary-cards">
+        <div class="summary-card">
+          <span class="summary-num" id="total-tests">0</span>
+          <span class="summary-label">Tests Taken</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-num" id="avg-score">0%</span>
+          <span class="summary-label">Avg Score</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-num" id="best-score">0%</span>
+          <span class="summary-label">Best Score</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-num" id="weak-count">0</span>
+          <span class="summary-label">Weak Topics</span>
+        </div>
+      </div>
+
+      <!-- Chart -->
+      <div class="chart-card">
+        <h3>Score Overview</h3>
+        <div class="chart-wrap">
+          <canvas id="scoreChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Two column layout -->
+      <div class="two-col">
+
+        <!-- Weak Areas -->
+        <div class="card-box">
+          <h3>⚠️ Weak Areas</h3>
+          <ul id="weak-list" class="weak-list"></ul>
+          <p id="no-weak" class="no-data" style="display:none;">🎉 No weak areas!</p>
+        </div>
+
+        <!-- Suggestions -->
+        <div class="card-box">
+          <h3>💡 Suggestions</h3>
+          <ul id="suggestions-list" class="suggestions-list"></ul>
+          <p id="no-suggestions" class="no-data" style="display:none;">✅ Keep it up!</p>
+        </div>
+
+      </div>
+
+      <!-- Recent Tests — only last 5 unique topics -->
+      <div class="card-box" style="margin-top: 20px;">
+        <h3>📋 Recent Tests</h3>
+        <div id="no-history" class="no-data" style="display:none;">
+          No tests yet. <a href="department.html">Start now →</a>
+        </div>
+        <table class="history-table" id="history-table" style="display:none;">
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>Subject</th>
+              <th>Best Score</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    const userData = JSON.parse(localStorage.getItem("smartprep_user") || "{}");
+
+    async function loadPerformance() {
+      let allScores = [];
+
+      if (userData.email) {
+        try {
+          const res = await fetch("http://localhost:3000/api/test/performance/" + userData.email);
+          const data = await res.json();
+          if (res.ok && data.scores && data.scores.length > 0) {
+            allScores = data.scores.map(s => ({
+              topic:   s.topic,
+              subject: s.subject,
+              score:   s.score,
+              total:   s.total,
+              pct:     s.pct,
+              date:    new Date(s.createdAt).toLocaleDateString()
+            }));
+          }
+        } catch (err) {
+          console.log("Could not load from server");
+        }
+      }
+
+      if (allScores.length === 0) {
+        allScores = JSON.parse(sessionStorage.getItem("smartprep_scores") || "[]");
+      }
+
+      if (allScores.length === 0) {
+        document.getElementById("no-history").style.display = "block";
+        return;
+      }
+
+      // Get best score per unique topic
+      const topicMap = {};
+      allScores.forEach(s => {
+        if (!topicMap[s.topic] || s.pct > topicMap[s.topic].pct) {
+          topicMap[s.topic] = s;
+        }
+      });
+      const uniqueScores = Object.values(topicMap);
+
+      // Stats
+      const totalTests = allScores.length;
+      const avgPct     = Math.round(allScores.reduce((s, r) => s + r.pct, 0) / totalTests);
+      const bestPct    = Math.max(...allScores.map(r => r.pct));
+      const weakTopics = uniqueScores.filter(r => r.pct < 60);
+
+      document.getElementById("total-tests").textContent = totalTests;
+      document.getElementById("avg-score").textContent   = avgPct + "%";
+      document.getElementById("best-score").textContent  = bestPct + "%";
+      document.getElementById("weak-count").textContent  = weakTopics.length;
+
+      // Chart — unique topics only
+      const colors = uniqueScores.map(r =>
+        r.pct >= 80 ? "#4caf7d" : r.pct >= 60 ? "#e0a050" : "#e07070"
+      );
+
+      new Chart(document.getElementById("scoreChart"), {
+        type: "bar",
+        data: {
+          labels: uniqueScores.map(r => r.topic),
+          datasets: [{
+            data: uniqueScores.map(r => r.pct),
+            backgroundColor: colors,
+            borderRadius: 6,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: {
+              beginAtZero: true, max: 100,
+              ticks: { callback: v => v + "%" },
+              grid: { color: "#e8eef2" }
+            },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      // Weak list — unique only
+      const weakList = document.getElementById("weak-list");
+      if (weakTopics.length === 0) {
+        document.getElementById("no-weak").style.display = "block";
+      } else {
+        weakTopics.forEach(w => {
+          const li = document.createElement("li");
+          li.className = "weak-item";
+          li.innerHTML = `
+            <div>
+              <span class="weak-topic">${w.topic}</span>
+              <span class="weak-sub">${w.subject}</span>
+            </div>
+            <span class="weak-pct ${w.pct < 40 ? 'very-weak' : 'moderate'}">${w.pct}%</span>
+          `;
+          weakList.appendChild(li);
+        });
+      }
+
+      // Suggestions — unique weak topics only
+      const sugList = document.getElementById("suggestions-list");
+      if (weakTopics.length === 0) {
+        document.getElementById("no-suggestions").style.display = "block";
+      } else {
+        weakTopics.slice(0, 4).forEach(w => {
+          const li = document.createElement("li");
+          li.innerHTML = `Revise <strong>${w.topic}</strong> — scored ${w.pct}%`;
+          sugList.appendChild(li);
+        });
+      }
+
+      // History table — unique topics best score
+      document.getElementById("history-table").style.display = "table";
+      const tbody = document.getElementById("history-body");
+      uniqueScores.forEach(r => {
+        const tr = document.createElement("tr");
+        const status = r.pct >= 80
+          ? '<span class="badge great">Excellent</span>'
+          : r.pct >= 60
+          ? '<span class="badge good">Good</span>'
+          : '<span class="badge poor">Needs Work</span>';
+        tr.innerHTML = `
+          <td>${r.topic}</td>
+          <td>${r.subject}</td>
+          <td>${r.score}/${r.total} (${r.pct}%)</td>
+          <td>${status}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    loadPerformance();
+  </script>
+</body>
+</html>

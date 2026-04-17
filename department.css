@@ -1,0 +1,198 @@
+/* ============================================
+   COLOUR PALETTE (from theme)
+   ============================================ */
+:root {
+  --navy:     #2F4156;
+  --teal:     #567C8D;
+  --sky-blue: #C8D9E6;
+  --beige:    #F5EFEB;
+  --white:    #FFFFFF;
+}
+ 
+/* ============================================
+   GOOGLE FONTS
+   ============================================ */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap');
+ 
+/* ============================================
+   RESET & BASE
+   ============================================ */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+ 
+body {
+  font-family: 'Lato', sans-serif;
+  background-color: var(--sky-blue);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 16px;
+}
+ 
+/* ============================================
+   CARD — main container
+   ============================================ */
+.card {
+  background-color: var(--beige);
+  padding: 48px 40px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 8px 32px rgba(47, 65, 86, 0.15);
+}
+ 
+/* ============================================
+   CARD HEADER
+   ============================================ */
+.card-header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+ 
+.card-header h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 2rem;
+  color: var(--navy);
+  letter-spacing: 1px;
+}
+ 
+.card-header h4 {
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  font-size: 0.85rem;
+  color: var(--teal);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-top: 6px;
+}
+ 
+/* ============================================
+   RADIO GROUP — list of department options
+   ============================================ */
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+ 
+/* Each radio row */
+.radio-option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background-color: var(--white);
+  border: 1.5px solid var(--sky-blue);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+ 
+/* Highlight row on hover */
+.radio-option:hover {
+  border-color: var(--teal);
+  background-color: #eef4f8;
+}
+ 
+/* Hide the default radio button */
+.radio-option input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--teal);
+  border-radius: 50%;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  cursor: pointer;
+}
+ 
+/* Custom filled dot when selected */
+.radio-option input[type="radio"]:checked {
+  background-color: var(--navy);
+  border-color: var(--navy);
+}
+ 
+/* Highlight the whole row when its radio is selected */
+.radio-option:has(input:checked) {
+  border-color: var(--navy);
+  background-color: #dde8f0;
+}
+ 
+/* Department short name (e.g. CSE / IT) */
+.radio-label {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--navy);
+  min-width: 60px;
+}
+ 
+/* Department full name */
+.radio-desc {
+  font-size: 0.82rem;
+  font-weight: 400;
+  color: var(--teal);
+}
+ 
+/* ============================================
+   CONTINUE BUTTON — primary action
+   ============================================ */
+.btn-primary {
+  width: 100%;
+  padding: 13px;
+  background-color: var(--navy);
+  color: var(--white);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+ 
+.btn-primary:hover {
+  background-color: var(--teal);
+}
+ 
+/* ============================================
+   DIVIDER
+   ============================================ */
+.divider {
+  text-align: center;
+  margin: 18px 0;
+  font-size: 0.8rem;
+  color: var(--teal);
+  letter-spacing: 1px;
+}
+ 
+/* ============================================
+   BACK BUTTON — secondary action
+   ============================================ */
+.btn-secondary {
+  width: 100%;
+  padding: 13px;
+  background-color: transparent;
+  color: var(--navy);
+  font-family: 'Lato', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border: 1.5px solid var(--navy);
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+ 
+.btn-secondary:hover {
+  background-color: var(--navy);
+  color: var(--white);
+}

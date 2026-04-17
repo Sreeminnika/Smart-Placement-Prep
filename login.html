@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Placement Preparation System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="login.css">
+  <style>
+    .error-msg {
+      font-size: 0.78rem;
+      color: #e07070;
+      font-weight: 600;
+      margin-top: 5px;
+      display: none;
+      letter-spacing: 0.3px;
+    }
+    .form-group input.invalid {
+      border-color: #e07070;
+    }
+    .forgot-password {
+      text-align: right;
+      margin-top: 6px;
+    }
+    .forgot-password a {
+      font-size: 0.78rem;
+      color: #567C8D;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+    .forgot-password a:hover {
+      color: #2F4156;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+
+    <div class="card-header">
+      <h1>Welcome</h1>
+      <h4>To Smart Prep</h4>
+    </div>
+
+    <form id="login-form">
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input type="email" id="email" placeholder="abcd@gmail.com" required>
+        <p class="error-msg" id="email-error"></p>
+      </div>
+
+      <div class="form-group">
+        <label for="regno">Reg No</label>
+        <input type="text" id="regno" placeholder="IEAVE003" required style="text-transform: uppercase;">
+        <p class="error-msg" id="regno-error"></p>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter your password" required>
+        <p class="error-msg" id="password-error"></p>
+        <div class="forgot-password">
+          <a href="forgot-password.html">Forgot Password?</a>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary">Login</button>
+
+    </form>
+
+    <div class="divider">— don't have an account? —</div>
+    <form action="signup.html">
+      <button class="btn-secondary">Create New Account</button>
+    </form>
+
+  </div>
+
+  <script>
+    function clearErrors() {
+      ["email", "regno", "password"].forEach(id => {
+        document.getElementById(id).classList.remove("invalid");
+        document.getElementById(id + "-error").style.display = "none";
+        document.getElementById(id + "-error").textContent = "";
+      });
+    }
+
+    function showError(field, message) {
+      const input = document.getElementById(field);
+      const error = document.getElementById(field + "-error");
+      input.classList.add("invalid");
+      error.textContent = message;
+      error.style.display = "block";
+    }
+
+    document.getElementById("login-form").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      clearErrors();
+
+      const email    = document.getElementById("email").value;
+      const regno    = document.getElementById("regno").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        const response = await fetch("http://localhost:3000/api/auth/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, regno, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          localStorage.setItem("smartprep_user", JSON.stringify(data.user));
+          window.location.href = "department.html";
+        } else {
+          if (data.message.includes("Email")) {
+            showError("email", data.message);
+          } else if (data.message.includes("Register") || data.message.includes("Invalid")) {
+            showError("regno", data.message);
+          } else if (data.message.includes("password") || data.message.includes("Password")) {
+            showError("password", data.message);
+          } else {
+            showError("email", data.message);
+          }
+        }
+
+      } catch (err) {
+        showError("email", "Cannot connect to server. Make sure backend is running!");
+      }
+    });
+  </script>
+
+</body>
+</html>

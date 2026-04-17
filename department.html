@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="department.css">
+  <title>Select Department</title>
+</head>
+<body>
+ 
+  <div class="card">
+ 
+    <div class="card-header">
+      <h1>SMART PREP</h1>
+      <h4>Select Your Department</h4>
+    </div>
+ 
+    <!-- Department Options -->
+    <form id="dept-form">
+ 
+      <div class="radio-group">
+ 
+        <label class="radio-option">
+          <input type="radio" name="dept" value="cse">
+          <span class="radio-label">CSE / IT</span>
+        </label>
+ 
+        <label class="radio-option">
+          <input type="radio" name="dept" value="ece">
+          <span class="radio-label">ECE</span>
+  
+        </label>
+ 
+        <label class="radio-option">
+          <input type="radio" name="dept" value="me">
+          <span class="radio-label">ME</span>
+        </label>
+ 
+        <label class="radio-option">
+          <input type="radio" name="dept" value="pt">
+          <span class="radio-label">PT</span>
+          
+        </label>
+ 
+        <label class="radio-option">
+          <input type="radio" name="dept" value="ep">
+          <span class="radio-label">EP</span>
+          
+        </label>
+ 
+        <label class="radio-option">
+          <input type="radio" name="dept" value="eee">
+          <span class="radio-label">EEE</span>
+        </label>
+ 
+      </div>
+ 
+      <button type="submit" class="btn-primary">Continue</button>
+ 
+    </form>
+ 
+    <!-- Back to Login -->
+    <div class="divider">— or —</div>
+    <button type="button" class="btn-secondary" onclick="window.location.href='login.html'">Back to Login</button>
+ 
+  </div>
+ 
+  <script>
+    // Listen for form submit instead of inline onclick on each radio
+    document.getElementById('dept-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+ 
+      const selected = document.querySelector('input[name="dept"]:checked');
+ 
+      if (selected) {
+        window.location.href = 'subjects.html?dept=' + selected.value;
+      } else {
+        alert('Please select a department to continue.');
+      }
+    });
+  </script>
+ 
+</body>
+</html

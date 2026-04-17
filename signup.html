@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="signup.css">
+  <title>Create Account</title>
+</head>
+<body>
+
+  <div class="card">
+
+    <!-- Header -->
+    <div class="card-header">
+      <h1>Smart Prep</h1>
+      <h4>Create New Account</h4>
+    </div>
+
+    <form id="signup-form">
+
+      <!-- Full Name -->
+      <div class="form-group">
+        <label for="fullname">Full Name</label>
+        <input
+          type="text"
+          id="fullname"
+          name="fullname"
+          placeholder="Enter your full name"
+          required
+        >
+      </div>
+
+      <!-- Register Number -->
+      <div class="form-group">
+        <label for="regno">Register Number</label>
+        <input
+          type="text"
+          id="regno"
+          name="regno"
+          placeholder="e.g. IEAVE003"
+          required
+        >
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email ID</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          placeholder="abcd@gmail.com"
+          required
+        >
+      </div>
+
+      <!-- Department -->
+      <div class="form-group">
+        <label for="dept">Department</label>
+        <select id="dept" name="dept" required>
+          <option value="" disabled selected>Select your department</option>
+          <option value="CSE">Computer Science & Information Technology</option>
+          <option value="ECE">Electronics & Communication Engineering</option>
+          <option value="ME">Mechanical Engineering</option>
+          <option value="EEE">Electrical & Electronics Engineering</option>
+          <option value="PT">Printing Technology</option>
+          <option value="EP">Electronics and computer science</option>
+        </select>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">Password</label>
+        <div class="input-wrapper">
+          <input type="password"id="password"name="password"placeholder="Create a password"required>
+
+          <button type="button" class="toggle-btn" id="toggle-password">Show</button>
+        </div>
+       <br>
+      <!-- Confirm Password -->
+      <div class="form-group">
+        <label for="confirmPassword">Confirm Password</label>
+        <div class="input-wrapper">
+          <input
+            type="password"
+            id="confirmPassword"
+            name="confirmPassword"
+            placeholder="Repeat your password"
+            required
+          >
+          <button type="button" class="toggle-btn" id="toggle-confirm">Show</button>
+        </div>
+        <p class="match-label" id="match-label"></p>
+      </div>
+
+      <button type="submit" class="btn-primary">Create Account</button>
+
+    </form>
+
+    <!-- Link back to login -->
+    <div class="divider">— or —</div>
+    <p class="login-link">
+      Already have an account?
+      <a href="login.html">Login here</a>
+    </p>
+
+  </div>
+
+  <script>
+    // ── Show / Hide password toggles ──────────────────────────────
+    function setupToggle(inputId, btnId) {
+      const input = document.getElementById(inputId);
+      const btn   = document.getElementById(btnId);
+      btn.addEventListener("click", function () {
+        const isHidden = input.type === "password";
+        input.type     = isHidden ? "text" : "password";
+        btn.textContent = isHidden ? "Hide" : "Show";
+      });
+    }
+
+    setupToggle("password", "toggle-password");
+    setupToggle("confirmPassword", "toggle-confirm");
+;
+
+const passwordInput = document.getElementById("password");
+    // ── Password match check ──────────────────────────────────────
+    const confirmInput = document.getElementById("confirmPassword");
+    const matchLabel   = document.getElementById("match-label");
+
+    confirmInput.addEventListener("input", function () {
+      if (confirmInput.value === "") {
+        matchLabel.textContent = "";
+      } else if (confirmInput.value === passwordInput.value) {
+        matchLabel.textContent = "✓ Passwords match";
+        matchLabel.style.color = "#567C8D";
+      } else {
+        matchLabel.textContent = "✗ Passwords do not match";
+        matchLabel.style.color = "#e07070";
+      }
+    });
+
+    // ── Form submit validation ────────────────────────────────────
+    document.getElementById("signup-form").addEventListener("submit", async function (e) {
+      e.preventDefault(); // always stop default first
+
+      if (passwordInput.value !== confirmInput.value) {
+        matchLabel.textContent = "✗ Passwords do not match";
+        matchLabel.style.color = "#e07070";
+        confirmInput.focus();
+        return; // stop here if passwords don't match
+      }
+
+      // All good — send to backend
+      const formData = {
+        fullname:   document.getElementById("fullname").value,
+        regno:      document.getElementById("regno").value,
+        email:      document.getElementById("email").value,
+        department: document.getElementById("dept").value,
+        password:   passwordInput.value
+      };
+
+      try {
+        const response = await fetch("http://localhost:3000/api/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData)
+        });
+
+        const data = await response.json();
+
+        if (response.ok) {
+          alert("Account created successfully!");
+          window.location.href = "login.html";
+        } else {
+          alert(data.message);
+        }
+      } catch (err) {
+        alert("Cannot connect to server. Make sure backend is running!");
+      }
+    });
+  </script>
+
+</body>
+</html>

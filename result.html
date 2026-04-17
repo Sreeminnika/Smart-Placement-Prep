@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Result – Smart Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="result.css">
+</head>
+<body>
+  <div class="card">
+    <div class="card-header">
+      <h1>Smart Prep</h1>
+      <h4>Test Result</h4>
+    </div>
+
+    <div class="score-summary">
+      <div class="score-circle" id="score-circle">
+        <span class="score-number" id="score-number">0/0</span>
+        <span class="score-label">Score</span>
+      </div>
+      <div class="score-meta">
+        <p id="score-msg">Calculating...</p>
+        <p class="score-topic" id="score-topic"></p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box correct">
+        <span class="stat-num" id="stat-correct">0</span>
+        <span class="stat-label">Correct</span>
+      </div>
+      <div class="stat-box wrong">
+        <span class="stat-num" id="stat-wrong">0</span>
+        <span class="stat-label">Wrong</span>
+      </div>
+      <div class="stat-box skipped">
+        <span class="stat-num" id="stat-skipped">0</span>
+        <span class="stat-label">Skipped</span>
+      </div>
+    </div>
+
+    <div class="review-header">Answer Review</div>
+    <div id="review-list" class="review-list"></div>
+
+    <button class="btn-primary" id="btn-performance">📊 View Performance</button>
+    <div class="divider">— or —</div>
+    <button class="btn-secondary" id="btn-retry">↩ Retry Test</button>
+  </div>
+
+  <script>
+    const params  = new URLSearchParams(window.location.search);
+    const dept    = params.get("dept")    || "";
+    const subject = params.get("subject") ? decodeURIComponent(params.get("subject")) : "";
+    const topic   = params.get("topic")   ? decodeURIComponent(params.get("topic"))   : "";
+
+    const answers   = JSON.parse(sessionStorage.getItem("smartprep_answers")   || "[]");
+    const questions = JSON.parse(sessionStorage.getItem("smartprep_questions") || "[]");
+
+    let correct = 0, wrong = 0, skipped = 0;
+
+    questions.forEach(function (q, i) {
+      if (answers[i] === null || answers[i] === undefined) skipped++;
+      else if (answers[i] === q.ans) correct++;
+      else wrong++;
+    });
+
+    const total = questions.length || 1;
+    const pct   = Math.round((correct / total) * 100);
+
+    document.getElementById("score-number").textContent = correct + "/" + total;
+    document.getElementById("score-topic").textContent  = topic || subject;
+
+    const circle = document.getElementById("score-circle");
+    if (pct >= 80) {
+      circle.classList.add("great");
+      document.getElementById("score-msg").textContent = "🎉 Excellent work! Keep it up!";
+    } else if (pct >= 60) {
+      circle.classList.add("good");
+      document.getElementById("score-msg").textContent = "👍 Good job! Review weak areas.";
+    } else {
+      circle.classList.add("poor");
+      document.getElementById("score-msg").textContent = "📚 Needs improvement. Revise notes!";
+    }
+
+    document.getElementById("stat-correct").textContent = correct;
+    document.getElementById("stat-wrong").textContent   = wrong;
+    document.getElementById("stat-skipped").textContent = skipped;
+
+    // Save score to MongoDB
+    const userData = JSON.parse(localStorage.getItem("smartprep_user") || "{}");
+    if (userData.email) {
+      fetch("http://localhost:3000/api/test/save-score", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: userData.email, topic, subject, score: correct, total, pct })
+      }).then(res => res.json())
+        .then(data => console.log("Score saved:", data.message))
+        .catch(err => console.log("Score save error:", err));
+    }
+
+    // Save to sessionStorage for performance page
+    const prevScores = JSON.parse(sessionStorage.getItem("smartprep_scores") || "[]");
+    prevScores.push({ topic, subject, score: correct, total, pct, date: new Date().toLocaleDateString() });
+    sessionStorage.setItem("smartprep_scores", JSON.stringify(prevScores));
+
+    // Answer review
+    const reviewList = document.getElementById("review-list");
+    questions.forEach(function (q, i) {
+      const div = document.createElement("div");
+      const userAns  = answers[i];
+      const isCorrect = userAns === q.ans;
+      const isSkipped = userAns === null || userAns === undefined;
+
+      div.className = "review-item " + (isSkipped ? "skipped" : isCorrect ? "correct" : "wrong");
+
+      const label = isSkipped ? "⚪ Skipped" : isCorrect ? "✅ Correct" : "❌ Wrong";
+
+      div.innerHTML = `
+        <p class="review-q"><strong>Q${i+1}.</strong> ${q.q}</p>
+        <p class="review-ans">Your answer: <span class="${isCorrect ? 'ans-correct' : 'ans-wrong'}">
+          ${isSkipped ? "Not answered" : q.opts[userAns]}
+        </span></p>
+        ${!isCorrect ? `<p class="review-correct-ans">Correct answer: <span class="ans-correct">${q.opts[q.ans]}</span></p>` : ""}
+        <p class="review-badge">${label}</p>
+      `;
+      reviewList.appendChild(div);
+    });
+
+    document.getElementById("btn-performance").addEventListener("click", function () {
+      window.location.href = "performance.html";
+    });
+
+    document.getElementById("btn-retry").addEventListener("click", function () {
+      window.location.href = "mocktest.html?dept=" + encodeURIComponent(dept) +
+                             "&subject=" + encodeURIComponent(subject) +
+                             "&topic="   + encodeURIComponent(topic);
+    });
+  </script>
+</body>
+</html>

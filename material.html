@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Study Notes – Smart Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="material.css">
+</head>
+<body>
+
+  <div class="card">
+
+    <div class="card-header">
+      <h1>Smart Prep</h1>
+      <h4 id="topic-title">Study Notes</h4>
+    </div>
+
+    <div class="notes-box" id="notes-content">
+      <p>Loading notes...</p>
+    </div>
+
+    <div class="action-buttons">
+      <button class="btn-action" id="btn-download">⬇ Download Notes</button>
+      <button class="btn-primary" id="btn-mocktest">▶ Start Mock Test</button>
+    </div>
+
+    <div class="divider">— or —</div>
+    <button type="button" class="btn-secondary" id="back-btn">Back to Topics</button>
+
+  </div>
+
+  <script>
+    const params  = new URLSearchParams(window.location.search);
+    const dept    = params.get("dept")    || "";
+    const subject = params.get("subject") ? decodeURIComponent(params.get("subject")) : "";
+    const topic   = params.get("topic")   ? decodeURIComponent(params.get("topic"))   : "";
+
+    document.getElementById("topic-title").textContent =
+      (subject ? subject + " — " : "") + (topic || "Study Notes");
+
+    async function loadNotes() {
+      try {
+        const response = await fetch("http://localhost:3000/api/test/note/" + encodeURIComponent(topic));
+        const data = await response.json();
+
+        if (response.ok) {
+          document.getElementById("notes-content").innerHTML =
+            "<h3>" + topic + "</h3><p>" + data.note.content.replace(/\n/g, "<br>") + "</p>";
+        } else {
+          document.getElementById("notes-content").innerHTML = `
+            <h3>${topic}</h3>
+            <p>This section covers key concepts of <strong>${topic}</strong> under <strong>${subject}</strong>.</p>
+            <ul>
+              <li>Definition and Introduction to ${topic}</li>
+              <li>Core concepts and principles</li>
+              <li>Real-world applications</li>
+              <li>Common interview questions</li>
+              <li>Time & Space complexity (where applicable)</li>
+            </ul>
+            <p><em>Note: Admin has not uploaded notes for this topic yet.</em></p>
+          `;
+        }
+      } catch (err) {
+        document.getElementById("notes-content").innerHTML =
+          "<p>Cannot connect to server. Make sure backend is running!</p>";
+      }
+    }
+
+    loadNotes();
+
+    document.getElementById("back-btn").addEventListener("click", function () {
+      window.location.href = "topics.html?dept=" + encodeURIComponent(dept) +
+                             "&subject=" + encodeURIComponent(subject);
+    });
+
+    document.getElementById("btn-download").addEventListener("click", function () {
+      const blob = new Blob([document.getElementById("notes-content").innerText], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = topic + "_notes.txt";
+      a.click();
+    });
+
+   
+    document.getElementById("btn-mocktest").addEventListener("click", function () {
+      window.location.href = "mocktest.html?dept=" + encodeURIComponent(dept) +
+                             "&subject=" + encodeURIComponent(subject) +
+                             "&topic=" + encodeURIComponent(topic);
+    });
+  </script>
+
+</body>
+</html>

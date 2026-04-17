@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel – Smart Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:     #2F4156;
+      --teal:     #567C8D;
+      --sky-blue: #C8D9E6;
+      --beige:    #F5EFEB;
+      --white:    #FFFFFF;
+      --green:    #4caf7d;
+      --red:      #e07070;
+      --orange:   #e0a050;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background-color: #e8f0f5;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background-color: var(--navy);
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 32px 0;
+    }
+
+    .sidebar-brand {
+      padding: 0 24px 28px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .sidebar-brand h2 {
+      font-family: 'Playfair Display', serif;
+      color: var(--white);
+      font-size: 1.3rem;
+    }
+
+    .sidebar-brand p {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.72rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      padding: 20px 0;
+      flex: 1;
+    }
+
+    .nav-item {
+      padding: 12px 24px;
+      color: rgba(255,255,255,0.65);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-left: 3px solid transparent;
+      transition: all 0.2s ease;
+      background: none;
+      border-right: none;
+      border-top: none;
+      border-bottom: none;
+      text-align: left;
+      width: 100%;
+    }
+
+    .nav-item:hover { background-color: rgba(255,255,255,0.08); color: var(--white); }
+    .nav-item.active { background-color: rgba(255,255,255,0.12); color: var(--white); border-left-color: var(--sky-blue); }
+    .nav-item.logout { margin-top: auto; color: rgba(255,255,255,0.4); }
+
+    /* Main */
+    .main-content {
+      margin-left: 220px;
+      padding: 40px 36px;
+    }
+
+    .page-header {
+      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--navy);
+    }
+
+    .page-header p { color: var(--teal); font-size: 0.9rem; margin-top: 4px; }
+
+    /* Cards */
+    .card-box {
+      background-color: var(--white);
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 2px 12px rgba(47,65,86,0.08);
+      margin-bottom: 24px;
+    }
+
+    .card-box h3 {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--navy);
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 1.5px solid var(--sky-blue);
+    }
+
+    /* Form */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+    label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--navy);
+    }
+
+    select, textarea, input[type="text"] {
+      padding: 11px 14px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.92rem;
+      color: var(--navy);
+      background-color: var(--beige);
+      border: 1.5px solid var(--sky-blue);
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    select:focus, textarea:focus, input:focus { border-color: var(--teal); }
+
+    textarea {
+      height: 160px;
+      resize: vertical;
+      grid-column: 1 / -1;
+    }
+
+    .btn-save {
+      padding: 12px 28px;
+      background-color: var(--navy);
+      color: var(--white);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-save:hover { background-color: var(--teal); }
+
+    .msg { font-size: 0.85rem; font-weight: 700; margin-top: 12px; padding: 10px 14px; border-radius: 6px; display: none; }
+    .msg.success { background-color: #e8f7ef; color: var(--green); display: block; }
+    .msg.error   { background-color: #fdeaea; color: var(--red); display: block; }
+
+    /* Notes table */
+    .notes-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    .notes-table th {
+      text-align: left;
+      padding: 10px 14px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--teal);
+      border-bottom: 2px solid var(--sky-blue);
+    }
+
+    .notes-table td {
+      padding: 12px 14px;
+      color: var(--navy);
+      border-bottom: 1px solid #eef2f5;
+      vertical-align: middle;
+    }
+
+    .notes-table tr:hover td { background-color: #f7fafc; }
+
+    .btn-edit {
+      padding: 5px 12px;
+      background-color: #fdf3e7;
+      color: var(--orange);
+      border: 1.5px solid var(--orange);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-right: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-edit:hover { background-color: var(--orange); color: var(--white); }
+
+    .btn-delete {
+      padding: 5px 12px;
+      background-color: #fdeaea;
+      color: var(--red);
+      border: 1.5px solid var(--red);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-delete:hover { background-color: var(--red); color: var(--white); }
+
+    .no-data {
+      text-align: center;
+      padding: 32px;
+      color: var(--teal);
+      font-size: 0.9rem;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .tab-btn {
+      padding: 10px 20px;
+      border: 1.5px solid var(--sky-blue);
+      background-color: var(--white);
+      color: var(--navy);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn.active { background-color: var(--navy); color: var(--white); border-color: var(--navy); }
+    .tab-btn:hover:not(.active) { border-color: var(--teal); }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    @media (max-width: 768px) {
+      .sidebar { display: none; }
+      .main-content { margin-left: 0; padding: 20px 16px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Security check -->
+  <script>
+    const adminData = localStorage.getItem("smartprep_admin");
+    if (!adminData) {
+      window.location.href = "admin-login.html";
+    }
+  </script>
+
+  <div class="sidebar">
+    <div class="sidebar-brand">
+      <h2>Smart Prep</h2>
+      <p>Admin Panel</p>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showTab('add')">➕ Add Notes</button>
+      <button class="nav-item" onclick="showTab('view')">📋 View Notes</button>
+      <button class="nav-item logout" onclick="logout()">🚪 Logout</button>
+    </nav>
+  </div>
+
+  <main class="main-content">
+
+    <div class="page-header">
+      <div>
+        <h1>Admin Panel</h1>
+        <p id="admin-name">Welcome, Admin!</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('add')" id="tab-add">➕ Add / Edit Notes</button>
+      <button class="tab-btn" onclick="showTab('view')" id="tab-view">📋 View All Notes</button>
+    </div>
+
+    <!-- Add/Edit Notes Tab -->
+    <div class="tab-content active" id="content-add">
+      <div class="card-box">
+        <h3 id="form-title">Add Study Notes</h3>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Department</label>
+            <select id="dept" onchange="updateSubjects()">
+              <option value="">Select Department</option>
+              <option value="cse">CSE / IT</option>
+              <option value="ece">ECE</option>
+              <option value="me">ME</option>
+              <option value="eee">EEE</option>
+              <option value="pt">PT</option>
+              <option value="ep">EP</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Subject</label>
+            <select id="subject" onchange="updateTopics()">
+              <option value="">Select Subject</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Topic</label>
+            <select id="topic">
+              <option value="">Select Topic</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group" style="grid-column: 1/-1;">
+            <label>Notes Content</label>
+            <textarea id="content" placeholder="Type the study notes here..."></textarea>
+          </div>
+        </div>
+
+        <button class="btn-save" onclick="saveNote()" id="save-btn">💾 Save Notes</button>
+        <button class="btn-save" onclick="cancelEdit()" id="cancel-btn" style="display:none; background-color:var(--teal); margin-left:10px;">✕ Cancel</button>
+        <p class="msg" id="msg"></p>
+      </div>
+    </div>
+
+    <!-- View Notes Tab -->
+    <div class="tab-content" id="content-view">
+      <div class="card-box">
+        <h3>All Study Notes</h3>
+        <div id="notes-container">
+          <div class="no-data">Loading notes...</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <script>
+    // Show admin name
+    const admin = JSON.parse(localStorage.getItem("smartprep_admin") || "{}");
+    if (admin.name) {
+      document.getElementById("admin-name").textContent = "Welcome, " + admin.name + "!";
+    }
+
+    // Subject and topic data
+    const subjects = {
+      cse: ["Data Structures", "DBMS", "Operating Systems", "Computer Networks", "Algorithms", "Software Engineering"],
+      ece: ["Digital Electronics", "Signals & Systems", "Microprocessors", "Communication Systems", "VLSI Design"],
+      me:  ["Thermodynamics and heat transfer", "Fluid Mechanics and Hydrolic Machinery", "Machine Design I and II", "Manufacturing Processes", "Engineering Materials"],
+      eee: ["Power Systems", "Control Systems", "Electrical Machines", "Power Electronics", "Circuit Theory"],
+      pt:  ["Offset Printing", "Digital and Screen Printing", "Printing Materials", "Pre-Press and Post-Press Operations", "Packaging Technology"],
+      ep:  ["Quantum Mechanics", "Solid State Physics", "Optics", "Thermodynamics", "Electrodynamics"]
+    };
+
+    const topics = {
+      "Data Structures":      ["Arrays", "Stack", "Queue", "Linked List", "Trees", "Graphs", "Hashing"],
+      "DBMS":                 ["SQL", "Normalization", "Transactions", "ER Model", "Indexing", "Joins"],
+      "Operating Systems":    ["Processes", "Scheduling", "Memory Management", "Deadlocks", "File Systems"],
+      "Computer Networks":    ["OSI Model", "TCP/IP", "Routing", "DNS", "HTTP & HTTPS", "Subnetting"],
+      "Algorithms":           ["Sorting", "Searching", "Dynamic Programming", "Greedy Algorithms", "Graph Algorithms"],
+      "Software Engineering": ["SDLC", "Agile", "UML Diagrams", "Testing", "Design Patterns"],
+      "Digital Electronics":  ["Logic Gates", "Flip Flops", "Counters", "Multiplexers", "ADC & DAC"],
+      "Signals & Systems":    ["Fourier Transform", "Laplace Transform", "Z-Transform", "Sampling Theorem"],
+      "Microprocessors":      ["8085 Architecture", "Instruction Set", "Interfacing", "Interrupts"],
+      "Communication Systems":["AM & FM Modulation", "Digital Modulation", "Noise", "Antennas"],
+      "VLSI Design":          ["CMOS Logic", "Logic Synthesis", "Timing Analysis", "Memory Design"],
+      "Power Systems":        ["Transformers", "Transmission Lines", "Load Flow", "Fault Analysis"],
+      "Control Systems":      ["Transfer Function", "Bode Plot", "Root Locus", "PID Controllers"],
+      "Electrical Machines":  ["DC Motors", "Induction Motors", "Synchronous Machines", "Transformers"],
+      "Power Electronics":    ["Diodes & Rectifiers", "Thyristors", "Inverters", "DC-DC Converters"],
+      "Circuit Theory":       ["KVL & KCL", "Thevenin's Theorem", "AC Circuits", "Resonance"],
+      "Quantum Mechanics":    ["Wave-Particle Duality", "Schrödinger Equation", "Quantum Numbers", "Tunneling"],
+      "Solid State Physics":  ["Crystal Structure", "Band Theory", "Semiconductors", "Superconductivity"],
+      "Optics":               ["Interference", "Diffraction", "Polarization", "Lasers & Fibre Optics"],
+      "Electrodynamics":      ["Maxwell's Equations", "Electromagnetic Waves", "Waveguides", "Radiation"]
+    };
+
+    function updateSubjects() {
+      const dept = document.getElementById("dept").value;
+      const subjectSelect = document.getElementById("subject");
+      subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+      document.getElementById("topic").innerHTML = '<option value="">Select Topic</option>';
+      if (dept && subjects[dept]) {
+        subjects[dept].forEach(s => {
+          subjectSelect.innerHTML += `<option value="${s}">${s}</option>`;
+        });
+      }
+    }
+
+    function updateTopics() {
+      const subject = document.getElementById("subject").value;
+      const topicSelect = document.getElementById("topic");
+      topicSelect.innerHTML = '<option value="">Select Topic</option>';
+      if (subject && topics[subject]) {
+        topics[subject].forEach(t => {
+          topicSelect.innerHTML += `<option value="${t}">${t}</option>`;
+        });
+      }
+    }
+
+    // Tab switching
+    function showTab(tab) {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('content-' + tab).classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'view') loadAllNotes();
+    }
+
+    // Save note
+    async function saveNote() {
+      const dept    = document.getElementById("dept").value;
+      const subject = document.getElementById("subject").value;
+      const topic   = document.getElementById("topic").value;
+      const content = document.getElementById("content").value;
+      const msg     = document.getElementById("msg");
+
+      msg.className = "msg";
+      msg.style.display = "none";
+
+      if (!dept || !subject || !topic || !content) {
+        msg.textContent = "❌ Please fill all fields!";
+        msg.className = "msg error";
+        return;
+      }
+
+      try {
+        const response = await fetch("http://localhost:3000/api/test/add-note", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ topic, subject, department: dept, content })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+          msg.textContent = "✅ " + data.message;
+          msg.className = "msg success";
+          document.getElementById("content").value = "";
+          document.getElementById("topic").value = "";
+        } else {
+          msg.textContent = "❌ " + data.message;
+          msg.className = "msg error";
+        }
+      } catch (err) {
+        msg.textContent = "❌ Cannot connect to server!";
+        msg.className = "msg error";
+      }
+    }
+
+    // Load all notes
+    async function loadAllNotes() {
+      const container = document.getElementById("notes-container");
+      container.innerHTML = '<div class="no-data">Loading...</div>';
+
+      try {
+        const response = await fetch("http://localhost:3000/api/test/all-notes");
+        const data = await response.json();
+
+        if (!data.notes || data.notes.length === 0) {
+          container.innerHTML = '<div class="no-data">No notes found. Add some notes first!</div>';
+          return;
+        }
+
+        let html = `<table class="notes-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Topic</th>
+              <th>Subject</th>
+              <th>Department</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>`;
+
+        data.notes.forEach((note, i) => {
+          const encodedContent = encodeURIComponent(note.content);
+          html += `<tr>
+           <td>${i + 1}</td>
+           <td>${note.topic}</td>
+           <td>${note.subject}</td>
+           <td>${note.department.toUpperCase()}</td>
+           <td>
+             <button class="btn-edit" onclick="editNote('${note._id}', '${note.topic}', '${note.subject}', '${note.department}', decodeURIComponent('${encodedContent}'))">✏️ Edit</button>
+             <button class="btn-delete" onclick="deleteNote('${note._id}', '${note.topic}')">🗑️ Delete</button>
+           </td>
+          </tr>`;
+        });
+
+        html += '</tbody></table>';
+        container.innerHTML = html;
+
+      } catch (err) {
+        container.innerHTML = '<div class="no-data">Cannot connect to server!</div>';
+      }
+    }
+
+    // Edit note
+    function editNote(id, topic, subject, dept, content) {
+      showTab('add');
+      document.getElementById("form-title").textContent = "Edit Notes — " + topic;
+      document.getElementById("content").value = content;
+      document.getElementById("save-btn").textContent = "💾 Update Notes";
+      document.getElementById("cancel-btn").style.display = "inline-block";
+
+      // Set dropdowns
+      document.getElementById("dept").value = dept;
+      updateSubjects();
+      setTimeout(() => {
+        document.getElementById("subject").value = subject;
+        updateTopics();
+        setTimeout(() => {
+          document.getElementById("topic").value = topic;
+        }, 100);
+      }, 100);
+
+      // Override save function temporarily
+      document.getElementById("save-btn").onclick = async function() {
+        const newContent = document.getElementById("content").value;
+        if (!newContent) { alert("Please enter content!"); return; }
+
+        try {
+          const response = await fetch("http://localhost:3000/api/test/add-note", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ topic, subject, department: dept, content: newContent })
+          });
+          const data = await response.json();
+          if (response.ok) {
+            const msg = document.getElementById("msg");
+            msg.textContent = "✅ Notes updated successfully!";
+            msg.className = "msg success";
+            cancelEdit();
+          }
+        } catch (err) {
+          alert("Cannot connect to server!");
+        }
+      };
+    }
+
+    // Cancel edit
+    function cancelEdit() {
+      document.getElementById("form-title").textContent = "Add Study Notes";
+      document.getElementById("content").value = "";
+      document.getElementById("save-btn").textContent = "💾 Save Notes";
+      document.getElementById("save-btn").onclick = saveNote;
+      document.getElementById("cancel-btn").style.display = "none";
+    }
+
+    // Delete note
+    async function deleteNote(id, topic) {
+      if (!confirm("Are you sure you want to delete notes for '" + topic + "'?")) return;
+
+      try {
+        const response = await fetch("http://localhost:3000/api/test/delete-note/" + id, {
+          method: "DELETE"
+        });
+        const data = await response.json();
+        if (response.ok) {
+          alert("✅ " + data.message);
+          loadAllNotes();
+        } else {
+          alert("❌ " + data.message);
+        }
+      } catch (err) {
+        alert("Cannot connect to server!");
+      }
+    }
+
+    // Logout
+    function logout() {
+      localStorage.removeItem("smartprep_admin");
+      window.location.href = "admin-login.html";
+    }
+  </script>
+
+</body>
+</html>
