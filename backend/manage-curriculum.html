@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Curriculum – Smart Prep</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:     #2F4156;
+      --teal:     #567C8D;
+      --sky-blue: #C8D9E6;
+      --beige:    #F5EFEB;
+      --white:    #FFFFFF;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body {
+      font-family: 'Lato', sans-serif;
+      background-color: var(--sky-blue);
+      min-height: 100vh;
+      padding: 30px 16px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.8rem;
+      color: var(--navy);
+    }
+    .page-header p {
+      font-size: 0.8rem;
+      color: var(--teal);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+    .tab-btn {
+      padding: 10px 28px;
+      border-radius: 6px;
+      border: 2px solid var(--navy);
+      background: transparent;
+      color: var(--navy);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--beige);
+      border-radius: 12px;
+      padding: 32px;
+      max-width: 700px;
+      margin: 0 auto 24px;
+      box-shadow: 0 4px 16px rgba(47,65,86,0.12);
+    }
+    .card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.2rem;
+      color: var(--navy);
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .form-row input, .form-row select {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--sky-blue);
+      border-radius: 6px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.9rem;
+      color: var(--navy);
+      background: var(--white);
+      outline: none;
+    }
+    .form-row input:focus, .form-row select:focus {
+      border-color: var(--teal);
+    }
+
+    .btn-primary {
+      padding: 10px 24px;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-primary:hover { background: var(--teal); }
+
+    /* List */
+    .item-list { margin-top: 20px; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: var(--white);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--sky-blue);
+      gap: 10px;
+    }
+    .item-row span {
+      flex: 1;
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+    .item-row .dept-badge {
+      font-size: 0.68rem;
+      background: var(--sky-blue);
+      color: var(--navy);
+      padding: 3px 10px;
+      border-radius: 100px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .item-actions { display: flex; gap: 8px; }
+    .btn-edit {
+      padding: 6px 14px;
+      background: var(--teal);
+      color: var(--white);
+      border: none;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-edit:hover { opacity: 0.8; }
+    .btn-delete {
+      padding: 6px 14px;
+      background: #c039

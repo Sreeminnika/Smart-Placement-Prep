@@ -6,6 +6,69 @@
   <title>Study Notes – Smart Prep</title>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="material.css">
+  <style>
+    .pdf-section {
+      margin: 20px 0;
+      border: 1.5px solid var(--sky-blue);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .pdf-header {
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 18px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pdf-header a {
+      color: var(--sky-blue);
+      font-size: 0.75rem;
+      text-decoration: none;
+      border: 1px solid var(--sky-blue);
+      padding: 4px 12px;
+      border-radius: 4px;
+      transition: all 0.2s;
+    }
+    .pdf-header a:hover {
+      background: var(--sky-blue);
+      color: var(--navy);
+    }
+    .pdf-viewer {
+      width: 100%;
+      height: 500px;
+      border: none;
+      display: block;
+    }
+    .tab-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .tab-pill {
+      padding: 8px 20px;
+      border-radius: 100px;
+      border: 1.5px solid var(--sky-blue);
+      background: var(--white);
+      color: var(--navy);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-pill.active, .tab-pill:hover {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+    .content-section { display: none; }
+    .content-section.active { display: block; }
+  </style>
 </head>
 <body>
 
@@ -16,8 +79,28 @@
       <h4 id="topic-title">Study Notes</h4>
     </div>
 
-    <div class="notes-box" id="notes-content">
-      <p>Loading notes...</p>
+    <!-- Tab pills (shown only if both notes and PDF exist) -->
+    <div class="tab-row" id="tab-row" style="display:none;">
+      <button class="tab-pill active" onclick="switchMaterial('notes')">📝 Notes</button>
+      <button class="tab-pill"        onclick="switchMaterial('pdf')">📄 PDF</button>
+    </div>
+
+    <!-- Notes section -->
+    <div class="content-section active" id="section-notes">
+      <div class="notes-box" id="notes-content">
+        <p>Loading notes...</p>
+      </div>
+    </div>
+
+    <!-- PDF section -->
+    <div class="content-section" id="section-pdf">
+      <div class="pdf-section" id="pdf-container" style="display:none;">
+        <div class="pdf-header">
+          <span>📄 Study Material — PDF</span>
+          <a id="pdf-download-link" href="#" download>⬇ Download PDF</a>
+        </div>
+        <iframe class="pdf-viewer" id="pdf-viewer" src=""></iframe>
+      </div>
     </div>
 
     <div class="action-buttons">
@@ -39,27 +122,24 @@
     document.getElementById("topic-title").textContent =
       (subject ? subject + " — " : "") + (topic || "Study Notes");
 
+    let hasNotes = false;
+    let hasPdf   = false;
+
+    // Load text notes
     async function loadNotes() {
       try {
         const response = await fetch("http://localhost:3000/api/test/note/" + encodeURIComponent(topic));
         const data = await response.json();
 
-        if (response.ok) {
+        if (response.ok && data.note.content) {
+          hasNotes = true;
           document.getElementById("notes-content").innerHTML =
             "<h3>" + topic + "</h3><p>" + data.note.content.replace(/\n/g, "<br>") + "</p>";
         } else {
           document.getElementById("notes-content").innerHTML = `
             <h3>${topic}</h3>
             <p>This section covers key concepts of <strong>${topic}</strong> under <strong>${subject}</strong>.</p>
-            <ul>
-              <li>Definition and Introduction to ${topic}</li>
-              <li>Core concepts and principles</li>
-              <li>Real-world applications</li>
-              <li>Common interview questions</li>
-              <li>Time & Space complexity (where applicable)</li>
-            </ul>
-            <p><em>Note: Admin has not uploaded notes for this topic yet.</em></p>
-          `;
+            <p><em>Note: Admin has not uploaded text notes for this topic yet.</em></p>`;
         }
       } catch (err) {
         document.getElementById("notes-content").innerHTML =
@@ -67,26 +147,55 @@
       }
     }
 
-    loadNotes();
+    // Load PDF
+    async function loadPdf() {
+      try {
+        const response = await fetch("http://localhost:3000/api/test/pdf/" + encodeURIComponent(topic));
+        if (response.ok) {
+          hasPdf = true;
+          const pdfUrl = "http://localhost:3000/api/test/pdf/" + encodeURIComponent(topic);
+          document.getElementById("pdf-viewer").src          = pdfUrl;
+          document.getElementById("pdf-download-link").href  = pdfUrl;
+          document.getElementById("pdf-container").style.display = "block";
+        }
+      } catch (err) { /* no pdf */ }
+    }
 
-    document.getElementById("back-btn").addEventListener("click", function () {
+    function switchMaterial(tab) {
+      document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-pill').forEach(b => b.classList.remove('active'));
+      document.getElementById('section-' + tab).classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    async function init() {
+      await loadNotes();
+      await loadPdf();
+      // Show tabs only if both exist
+      if (hasPdf) {
+        document.getElementById('tab-row').style.display = 'flex';
+      }
+    }
+
+    init();
+
+    document.getElementById("back-btn").addEventListener("click", function() {
       window.location.href = "topics.html?dept=" + encodeURIComponent(dept) +
                              "&subject=" + encodeURIComponent(subject);
     });
 
-    document.getElementById("btn-download").addEventListener("click", function () {
+    document.getElementById("btn-download").addEventListener("click", function() {
       const blob = new Blob([document.getElementById("notes-content").innerText], { type: "text/plain" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      const a    = document.createElement("a");
+      a.href     = URL.createObjectURL(blob);
       a.download = topic + "_notes.txt";
       a.click();
     });
 
-   
-    document.getElementById("btn-mocktest").addEventListener("click", function () {
+    document.getElementById("btn-mocktest").addEventListener("click", function() {
       window.location.href = "mocktest.html?dept=" + encodeURIComponent(dept) +
                              "&subject=" + encodeURIComponent(subject) +
-                             "&topic=" + encodeURIComponent(topic);
+                             "&topic="   + encodeURIComponent(topic);
     });
   </script>
 

@@ -1,9 +1,43 @@
 const express = require('express');
-const router = express.Router();
-const Score = require('../models/Score');
-const Note = require('../models/Note');
-const Groq = require('groq-sdk');
-const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const router  = express.Router();
+const Score   = require('../../models/Score');
+const Note    = require('../models/Note');
+const Groq    = require('groq-sdk');
+const groq    = new Groq({ apiKey: process.env.GROQ_API_KEY });
+const path    = require('path');
+const fs      = require('fs');
+
+// ── MULTER SETUP ──────────────────────────────────────
+const multer = require('multer');
+
+const uploadDir = path.join(__dirname, '../uploads');
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir);
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, uploadDir);
+  },
+  filename: function (req, file, cb) {
+    // Save as topic name (sanitized) + .pdf
+    const topic    = (req.body.topic || 'file').replace(/[^a-z0-9]/gi, '_');
+    const filename = topic + '_' + Date.now() + '.pdf';
+    cb(null, filename);
+  }
+});
+
+const upload = multer({
+  storage,
+  fileFilter: function (req, file, cb) {
+    if (file.mimetype === 'application/pdf') {
+      cb(null, true);
+    } else {
+      cb(new Error('Only PDF files are allowed!'), false);
+    }
+  },
+  limits: { fileSize: 10 * 1024 * 1024 } // 10MB max
+});
+
+// ── SCORES ────────────────────────────────────────────
 
 router.post('/save-score', async (req, res) => {
   try {
@@ -20,6 +54,8 @@ router.get('/performance/:email', async (req, res) => {
     res.json({ scores });
   } catch (err) { res.status(500).json({ message: 'Server error', error: err.message }); }
 });
+
+// ── NOTES ─────────────────────────────────────────────
 
 router.post('/add-note', async (req, res) => {
   try {
@@ -58,6 +94,73 @@ router.delete('/delete-note/:id', async (req, res) => {
   } catch (err) { res.status(500).json({ message: 'Server error', error: err.message }); }
 });
 
+// ── PDF UPLOAD ────────────────────────────────────────
+
+// Upload PDF for a topic
+router.post('/upload-pdf', upload.single('pdf'), async (req, res) => {
+  try {
+    const { topic, subject, department } = req.body;
+    if (!req.file) return res.status(400).json({ message: 'No PDF file uploaded!' });
+    if (!topic)    return res.status(400).json({ message: 'Topic is required!' });
+
+    // Save PDF filename in the note record
+    const existing = await Note.findOne({ topic });
+    if (existing) {
+      // Delete old PDF if exists
+      if (existing.pdfFile) {
+        const oldPath = path.join(uploadDir, existing.pdfFile);
+        if (fs.existsSync(oldPath)) fs.unlinkSync(oldPath);
+      }
+      existing.pdfFile = req.file.filename;
+      await existing.save();
+      return res.json({ message: 'PDF updated successfully!', filename: req.file.filename });
+    }
+
+    // Create new note record with PDF
+    const note = new Note({
+      topic,
+      subject:    subject    || topic,
+      department: department || 'general',
+      content:    '',
+      pdfFile:    req.file.filename
+    });
+    await note.save();
+    res.json({ message: 'PDF uploaded successfully!', filename: req.file.filename });
+  } catch (err) { res.status(500).json({ message: 'Server error', error: err.message }); }
+});
+
+// Get PDF for a topic
+router.get('/pdf/:topic', async (req, res) => {
+  try {
+    const note = await Note.findOne({ topic: decodeURIComponent(req.params.topic) });
+    if (!note || !note.pdfFile) return res.status(404).json({ message: 'No PDF found for this topic' });
+
+    const filePath = path.join(uploadDir, note.pdfFile);
+    if (!fs.existsSync(filePath)) return res.status(404).json({ message: 'PDF file missing on server' });
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', 'inline; filename="' + note.pdfFile + '"');
+    fs.createReadStream(filePath).pipe(res);
+  } catch (err) { res.status(500).json({ message: 'Server error', error: err.message }); }
+});
+
+// Delete PDF for a topic
+router.delete('/delete-pdf/:topic', async (req, res) => {
+  try {
+    const note = await Note.findOne({ topic: decodeURIComponent(req.params.topic) });
+    if (!note || !note.pdfFile) return res.status(404).json({ message: 'No PDF found' });
+
+    const filePath = path.join(uploadDir, note.pdfFile);
+    if (fs.existsSync(filePath)) fs.unlinkSync(filePath);
+
+    note.pdfFile = undefined;
+    await note.save();
+    res.json({ message: 'PDF deleted successfully!' });
+  } catch (err) { res.status(500).json({ message: 'Server error', error: err.message }); }
+});
+
+// ── AI QUESTIONS ──────────────────────────────────────
+
 router.post('/generate-questions', async (req, res) => {
   try {
     const { topic, subject, content } = req.body;
@@ -90,7 +193,7 @@ Format:
       max_tokens: 3000
     });
 
-    const text = completion.choices[0].message.content;
+    const text      = completion.choices[0].message.content;
     const jsonMatch = text.match(/\[[\s\S]*\]/);
     if (!jsonMatch) return res.status(500).json({ message: 'AI response format error' });
     const questions = JSON.parse(jsonMatch[0]);

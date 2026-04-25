@@ -4,86 +4,69 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="subjects.css">
-  <title>Subjects</title>
+  <title>Subjects – Smart Prep</title>
 </head>
 <body>
- 
+
   <div class="card">
- 
-    <!-- Header -->
+
     <div class="card-header">
       <h1>Smart Prep</h1>
       <h4 id="dept-title">Select a Subject</h4>
     </div>
- 
-    <!-- Subject List -->
+
     <ul id="subject-list" class="subject-list"></ul>
- 
-    <!-- Error message (shown only if dept is missing or invalid) -->
+
     <p id="error-msg" class="error-msg" style="display:none;">
       No subjects found for this department.
     </p>
- 
-    <!-- Back Button -->
+
     <div class="divider">— or —</div>
     <button type="button" class="btn-secondary" onclick="window.location.href='department.html'">
       Back to Departments
     </button>
- 
+
   </div>
- 
+
   <script>
-    // Read the dept value from the URL
     const params = new URLSearchParams(window.location.search);
-    const dept = params.get("dept");
- 
-    // All department subjects — now includes PT and EP
-    const subjects = {
-      cse: ["Data Structures", "DBMS", "Operating Systems", "Computer Networks", "Algorithms", "Software Engineering"],
-      ece: ["Digital Electronics", "Signals & Systems", "Microprocessors", "Communication Systems", "VLSI Design"],
-      me:  ["Thermodynamics and heat transfer", "Fluid Mechanics and Hydrolic Machinery","Internal Combustion Engines", 
-            "Machine Design I and II","Mechanics Of Solids","Dynamics Of Machinery", "Manufacturing Processes", "Engineering Materials",
-            "Metrology and Instrumentation","Computer Integrated Manufacturing","Operations Research","Machine Drawing","Material Science and Metallurgy"],
-      eee: ["Power Systems", "Control Systems", "Electrical Machines", "Power Electronics", "Circuit Theory"],
-      pt:  ["Offset Printing","Digital and Screen Printing ","Printing Materials","Material Science","Pre-Press and Post-Press Operations",
-            "Colour  Science and Image Technology","Machine Dynamics & Design of Machine Elements","Flexography & Gravure",
-            "Basics of Printing Technology","Paper & Ink","Graphic Design & Electronics Composition","Packaging Technology","Quality Control & Standardization",
-            "Strength of Materials","Printing Machinery Maintenance"],
-      ep:  ["Quantum Mechanics", "Solid State Physics", "Optics", "Thermodynamics", "Electrodynamics"]
-    };
- 
-    const list    = document.getElementById("subject-list");
-    const errMsg  = document.getElementById("error-msg");
+    const dept   = params.get("dept");
+
+    const list      = document.getElementById("subject-list");
+    const errMsg    = document.getElementById("error-msg");
     const deptTitle = document.getElementById("dept-title");
- 
-    // Guard: if no dept in URL or dept not in our list, show error
-    if (!dept || !subjects[dept.toLowerCase()]) {
+
+    if (!dept) {
       errMsg.style.display = "block";
     } else {
-      const key = dept.toLowerCase();
- 
-      // Update subtitle to show which department was selected
       deptTitle.textContent = dept.toUpperCase() + " — Select a Subject";
- 
-      // Build the subject buttons safely (no inline onclick)
-      subjects[key].forEach(function(subject) {
-        const li = document.createElement("li");
- 
-        const btn = document.createElement("button");
-        btn.textContent = subject;               // safe — no innerHTML with user data
-        btn.className = "subject-btn";
- 
-        // Navigate to topics page when a subject is clicked
-        btn.addEventListener("click", function() {
-          window.location.href = "topics.html?dept=" + encodeURIComponent(dept) +
-                                 "&subject=" + encodeURIComponent(subject);
+
+      fetch("http://localhost:3000/api/curriculum/subjects?dept=" + encodeURIComponent(dept))
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          if (!data.subjects || data.subjects.length === 0) {
+            errMsg.style.display = "block";
+            return;
+          }
+          data.subjects.forEach(function(subject) {
+            const li  = document.createElement("li");
+            const btn = document.createElement("button");
+            btn.textContent = subject.name;
+            btn.className   = "subject-btn";
+            btn.addEventListener("click", function() {
+              window.location.href = "topics.html?dept=" + encodeURIComponent(dept) +
+                                     "&subject=" + encodeURIComponent(subject.name);
+            });
+            li.appendChild(btn);
+            list.appendChild(li);
+          });
+        })
+        .catch(function() {
+          errMsg.textContent = "Cannot connect to server. Make sure backend is running!";
+          errMsg.style.display = "block";
         });
- 
-        li.appendChild(btn);
-        list.appendChild(li);
-      });
     }
   </script>
- 
+
 </body>
 </html>

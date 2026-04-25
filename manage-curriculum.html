@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Curriculum – Smart Prep</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Lato:wght@300;400;700&display=swap');
+
+    :root {
+      --navy:     #2F4156;
+      --teal:     #567C8D;
+      --sky-blue: #C8D9E6;
+      --beige:    #F5EFEB;
+      --white:    #FFFFFF;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+
+    body {
+      font-family: 'Lato', sans-serif;
+      background-color: var(--sky-blue);
+      min-height: 100vh;
+      padding: 30px 16px 60px;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.9rem;
+      color: var(--navy);
+      letter-spacing: 1px;
+    }
+    .page-header p {
+      font-size: 0.78rem;
+      color: var(--teal);
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      margin-top: 5px;
+    }
+
+    /* TABS */
+    .tabs {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .tab-btn {
+      padding: 10px 32px;
+      border-radius: 6px;
+      border: 1.5px solid var(--navy);
+      background: transparent;
+      color: var(--navy);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* CARD */
+    .card {
+      background: var(--beige);
+      border-radius: 12px;
+      padding: 30px;
+      max-width: 680px;
+      margin: 0 auto 20px;
+      box-shadow: 0 4px 16px rgba(47,65,86,0.12);
+    }
+    .card h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      color: var(--navy);
+      margin-bottom: 18px;
+    }
+
+    /* FORM */
+    .form-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .form-row input,
+    .form-row select {
+      flex: 1;
+      min-width: 140px;
+      padding: 10px 14px;
+      border: 1.5px solid var(--sky-blue);
+      border-radius: 6px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.9rem;
+      color: var(--navy);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .form-row input:focus,
+    .form-row select:focus { border-color: var(--teal); }
+
+    .btn-primary {
+      padding: 10px 24px;
+      background: var(--navy);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .btn-primary:hover { background: var(--teal); }
+
+    /* MSG */
+    .msg {
+      font-size: 0.85rem;
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-top: 10px;
+      display: none;
+    }
+    .msg.success { background: #d4edda; color: #155724; display: block; }
+    .msg.error   { background: #f8d7da; color: #721c24; display: block; }
+
+    /* FILTER */
+    .filter-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .filter-row input,
+    .filter-row select {
+      flex: 1;
+      min-width: 140px;
+      padding: 9px 14px;
+      border: 1.5px solid var(--sky-blue);
+      border-radius: 6px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.88rem;
+      color: var(--navy);
+      background: var(--white);
+      outline: none;
+    }
+    .filter-row input:focus,
+    .filter-row select:focus { border-color: var(--teal); }
+
+    /* ITEM LIST */
+    .item-list { margin-top: 10px; }
+
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      background: var(--white);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border: 1.5px solid var(--sky-blue);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .item-name {
+      flex: 1;
+      font-size: 0.92rem;
+      color: var(--navy);
+      font-weight: 600;
+    }
+    .dept-badge {
+      font-size: 0.65rem;
+      background: var(--sky-blue);
+      color: var(--navy);
+      padding: 3px 10px;
+      border-radius: 100px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+    .item-actions { display: flex; gap: 8px; }
+
+    .btn-edit {
+      padding: 6px 14px;
+      background: var(--teal);
+      color: var(--white);
+      border: none;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-edit:hover { opacity: 0.8; }
+
+    .btn-delete {
+      padding: 6px 14px;
+      background: #c0392b;
+      color: var(--white);
+      border: none;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-delete:hover { opacity: 0.8; }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--teal);
+      font-size: 0.85rem;
+      padding: 20px 0;
+    }
+
+    /* BACK BTN */
+    .back-btn {
+      display: block;
+      max-width: 680px;
+      margin: 10px auto 0;
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      border: 1.5px solid var(--navy);
+      border-radius: 6px;
+      color: var(--navy);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+    .back-btn:hover { background: var(--navy); color: var(--white); }
+
+    /* MODAL */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(47,65,86,0.45);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--beige);
+      border-radius: 12px;
+      padding: 32px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(47,65,86,0.2);
+      margin: 0 16px;
+    }
+    .modal h3 {
+      font-family: 'Playfair Display', serif;
+      color: var(--navy);
+      margin-bottom: 18px;
+      font-size: 1.1rem;
+    }
+    .modal input,
+    .modal select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid var(--sky-blue);
+      border-radius: 6px;
+      font-family: 'Lato', sans-serif;
+      font-size: 0.9rem;
+      color: var(--navy);
+      background: var(--white);
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .modal input:focus,
+    .modal select:focus { border-color: var(--teal); }
+    .modal-btns { display: flex; gap: 10px; margin-top: 6px; }
+    .modal-btns button { flex: 1; }
+    .btn-cancel {
+      padding: 10px;
+      background: transparent;
+      border: 1.5px solid var(--teal);
+      border-radius: 6px;
+      color: var(--teal);
+      font-family: 'Lato', sans-serif;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-header">
+    <h1>Smart Prep</h1>
+    <p>Manage Subjects &amp; Topics</p>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tab-subjects" onclick="switchTab('subjects')">Subjects</button>
+    <button class="tab-btn"        id="tab-topics"   onclick="switchTab('topics')">Topics</button>
+  </div>
+
+  <!-- SUBJECTS -->
+  <div class="section active" id="section-subjects">
+
+    <div class="card">
+      <h2>Add New Subject</h2>
+      <div class="form-row">
+        <input type="text" id="sub-name" placeholder="Subject name e.g. Data Structures">
+        <select id="sub-dept">
+          <option value="">Select Department</option>
+          <option value="cse">CSE</option>
+          <option value="ece">ECE</option>
+          <option value="me">ME</option>
+          <option value="eee">EEE</option>
+          <option value="pt">PT</option>
+          <option value="ep">EP</option>
+        </select>
+        <button class="btn-primary" onclick="addSubject()">+ Add</button>
+      </div>
+      <div class="msg" id="sub-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>All Subjects</h2>
+      <div class="filter-row">
+        <select id="filter-dept-sub" onchange="loadSubjects()">
+          <option value="">All Departments</option>
+          <option value="cse">CSE</option>
+          <option value="ece">ECE</option>
+          <option value="me">ME</option>
+          <option value="eee">EEE</option>
+          <option value="pt">PT</option>
+          <option value="ep">EP</option>
+        </select>
+      </div>
+      <div class="item-list" id="subjects-list">
+        <p class="empty-msg">Loading...</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- TOPICS -->
+  <div class="section" id="section-topics">
+
+    <div class="card">
+      <h2>Add New Topic</h2>
+      <div class="form-row">
+        <input type="text" id="top-name"    placeholder="Topic name e.g. Arrays">
+        <input type="text" id="top-subject" placeholder="Subject e.g. Data Structures">
+        <select id="top-dept">
+          <option value="">Department</option>
+          <option value="cse">CSE</option>
+          <option value="ece">ECE</option>
+          <option value="me">ME</option>
+          <option value="eee">EEE</option>
+          <option value="pt">PT</option>
+          <option value="ep">EP</option>
+        </select>
+        <button class="btn-primary" onclick="addTopic()">+ Add</button>
+      </div>
+      <div class="msg" id="top-msg"></div>
+    </div>
+
+    <div class="card">
+      <h2>All Topics</h2>
+      <div class="filter-row">
+        <input type="text" id="filter-subject" placeholder="Type subject name to filter..." oninput="loadTopics()">
+        <select id="filter-dept-top" onchange="loadTopics()">
+          <option value="">All Departments</option>
+          <option value="cse">CSE</option>
+          <option value="ece">ECE</option>
+          <option value="me">ME</option>
+          <option value="eee">EEE</option>
+          <option value="pt">PT</option>
+          <option value="ep">EP</option>
+        </select>
+      </div>
+      <div class="item-list" id="topics-list">
+        <p class="empty-msg">Type a subject name above to see its topics.</p>
+      </div>
+    </div>
+
+  </div>
+
+  <button class="back-btn" onclick="window.location.href='admin.html'">← Back to Admin Panel</button>
+
+  <!-- Edit Subject Modal -->
+  <div class="modal-overlay" id="edit-sub-modal">
+    <div class="modal">
+      <h3>Edit Subject</h3>
+      <input type="text" id="edit-sub-name" placeholder="Subject name">
+      <select id="edit-sub-dept">
+        <option value="cse">CSE</option>
+        <option value="ece">ECE</option>
+        <option value="me">ME</option>
+        <option value="eee">EEE</option>
+        <option value="pt">PT</option>
+        <option value="ep">EP</option>
+      </select>
+      <div class="modal-btns">
+        <button class="btn-primary" onclick="saveSubject()">Save Changes</button>
+        <button class="btn-cancel"  onclick="closeModal('edit-sub-modal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Topic Modal -->
+  <div class="modal-overlay" id="edit-top-modal">
+    <div class="modal">
+      <h3>Edit Topic</h3>
+      <input type="text" id="edit-top-name"    placeholder="Topic name">
+      <input type="text" id="edit-top-subject" placeholder="Subject">
+      <select id="edit-top-dept">
+        <option value="cse">CSE</option>
+        <option value="ece">ECE</option>
+        <option value="me">ME</option>
+        <option value="eee">EEE</option>
+        <option value="pt">PT</option>
+        <option value="ep">EP</option>
+      </select>
+      <div class="modal-btns">
+        <button class="btn-primary" onclick="saveTopic()">Save Changes</button>
+        <button class="btn-cancel"  onclick="closeModal('edit-top-modal')">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:3000/api/curriculum';
+    let editSubId = null;
+    let editTopId = null;
+
+    function switchTab(tab) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('section-' + tab).classList.add('active');
+      document.getElementById('tab-' + tab).classList.add('active');
+      if (tab === 'subjects') loadSubjects();
+    }
+
+    function showMsg(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = 'msg ' + type;
+      setTimeout(() => { el.className = 'msg'; el.textContent = ''; }, 3500);
+    }
+
+    // ── SUBJECTS ──
+    async function loadSubjects() {
+      const dept = document.getElementById('filter-dept-sub').value;
+      const url  = API + '/subjects' + (dept ? '?dept=' + dept : '');
+      try {
+        const res  = await fetch(url);
+        const data = await res.json();
+        const list = document.getElementById('subjects-list');
+        if (!data.subjects || data.subjects.length === 0) {
+          list.innerHTML = '<p class="empty-msg">No subjects added yet.</p>';
+          return;
+        }
+        list.innerHTML = data.subjects.map(s => `
+          <div class="item-row">
+            <span class="item-name">${s.name}</span>
+            <span class="dept-badge">${s.department.toUpperCase()}</span>
+            <div class="item-actions">
+              <button class="btn-edit"   onclick="openEditSubject('${s._id}','${s.name}','${s.department}')">Edit</button>
+              <button class="btn-delete" onclick="deleteSubject('${s._id}')">Delete</button>
+            </div>
+          </div>`).join('');
+      } catch(e) {
+        document.getElementById('subjects-list').innerHTML =
+          '<p class="empty-msg">Cannot connect to server!</p>';
+      }
+    }
+
+    async function addSubject() {
+      const name = document.getElementById('sub-name').value.trim();
+      const dept = document.getElementById('sub-dept').value;
+      if (!name || !dept) return showMsg('sub-msg', 'Please fill both fields!', 'error');
+      try {
+        const res  = await fetch(API + '/subjects', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, department: dept })
+        });
+        const data = await res.json();
+        showMsg('sub-msg', data.message, res.ok ? 'success' : 'error');
+        if (res.ok) { document.getElementById('sub-name').value = ''; loadSubjects(); }
+      } catch(e) { showMsg('sub-msg', 'Server error!', 'error'); }
+    }
+
+    function openEditSubject(id, name, dept) {
+      editSubId = id;
+      document.getElementById('edit-sub-name').value = name;
+      document.getElementById('edit-sub-dept').value = dept;
+      document.getElementById('edit-sub-modal').classList.add('open');
+    }
+
+    async function saveSubject() {
+      const name = document.getElementById('edit-sub-name').value.trim();
+      const dept = document.getElementById('edit-sub-dept').value;
+      try {
+        const res  = await fetch(API + '/subjects/' + editSubId, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, department: dept })
+        });
+        const data = await res.json();
+        closeModal('edit-sub-modal');
+        showMsg('sub-msg', data.message, res.ok ? 'success' : 'error');
+        loadSubjects();
+      } catch(e) { showMsg('sub-msg', 'Server error!', 'error'); }
+    }
+
+    async function deleteSubject(id) {
+      if (!confirm('Delete this subject and all its topics?')) return;
+      try {
+        const res  = await fetch(API + '/subjects/' + id, { method: 'DELETE' });
+        const data = await res.json();
+        showMsg('sub-msg', data.message, res.ok ? 'success' : 'error');
+        loadSubjects();
+      } catch(e) { showMsg('sub-msg', 'Server error!', 'error'); }
+    }
+
+    // ── TOPICS ──
+    async function loadTopics() {
+      const subject = document.getElementById('filter-subject').value.trim();
+      const dept    = document.getElementById('filter-dept-top').value;
+      if (!subject && !dept) {
+        document.getElementById('topics-list').innerHTML =
+          '<p class="empty-msg">Type a subject name above to see its topics.</p>';
+        return;
+      }
+      let url = API + '/topics?subject=' + encodeURIComponent(subject || '');
+      if (dept) url += '&dept=' + dept;
+      try {
+        const res  = await fetch(url);
+        const data = await res.json();
+        const list = document.getElementById('topics-list');
+        if (!data.topics || data.topics.length === 0) {
+          list.innerHTML = '<p class="empty-msg">No topics found.</p>';
+          return;
+        }
+        list.innerHTML = data.topics.map(t => `
+          <div class="item-row">
+            <span class="item-name">${t.name}</span>
+            <span class="dept-badge">${t.subject}</span>
+            <div class="item-actions">
+              <button class="btn-edit"   onclick="openEditTopic('${t._id}','${t.name}','${t.subject}','${t.dept}')">Edit</button>
+              <button class="btn-delete" onclick="deleteTopic('${t._id}')">Delete</button>
+            </div>
+          </div>`).join('');
+      } catch(e) {
+        document.getElementById('topics-list').innerHTML =
+          '<p class="empty-msg">Cannot connect to server!</p>';
+      }
+    }
+
+    async function addTopic() {
+      const name    = document.getElementById('top-name').value.trim();
+      const subject = document.getElementById('top-subject').value.trim();
+      const dept    = document.getElementById('top-dept').value;
+      if (!name || !subject || !dept) return showMsg('top-msg', 'Please fill all fields!', 'error');
+      try {
+        const res  = await fetch(API + '/topics', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, subject, dept })
+        });
+        const data = await res.json();
+        showMsg('top-msg', data.message, res.ok ? 'success' : 'error');
+        if (res.ok) {
+          document.getElementById('top-name').value    = '';
+          document.getElementById('top-subject').value = '';
+          loadTopics();
+        }
+      } catch(e) { showMsg('top-msg', 'Server error!', 'error'); }
+    }
+
+    function openEditTopic(id, name, subject, dept) {
+      editTopId = id;
+      document.getElementById('edit-top-name').value    = name;
+      document.getElementById('edit-top-subject').value = subject;
+      document.getElementById('edit-top-dept').value    = dept;
+      document.getElementById('edit-top-modal').classList.add('open');
+    }
+
+    async function saveTopic() {
+      const name    = document.getElementById('edit-top-name').value.trim();
+      const subject = document.getElementById('edit-top-subject').value.trim();
+      const dept    = document.getElementById('edit-top-dept').value;
+      try {
+        const res  = await fetch(API + '/topics/' + editTopId, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, subject, dept })
+        });
+        const data = await res.json();
+        closeModal('edit-top-modal');
+        showMsg('top-msg', data.message, res.ok ? 'success' : 'error');
+        loadTopics();
+      } catch(e) { showMsg('top-msg', 'Server error!', 'error'); }
+    }
+
+    async function deleteTopic(id) {
+      if (!confirm('Delete this topic?')) return;
+      try {
+        const res  = await fetch(API + '/topics/' + id, { method: 'DELETE' });
+        const data = await res.json();
+        showMsg('top-msg', data.message, res.ok ? 'success' : 'error');
+        loadTopics();
+      } catch(e) { showMsg('top-msg', 'Server error!', 'error'); }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    // Load subjects on start
+    loadSubjects();
+  </script>
+
+</body>
+</html>
