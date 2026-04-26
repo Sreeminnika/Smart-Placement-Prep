@@ -41,7 +41,7 @@
     } else {
       deptTitle.textContent = dept.toUpperCase() + " — Select a Subject";
 
-      fetch("http://localhost:3000/api/curriculum/subjects?dept=" + encodeURIComponent(dept))
+      fetch("https://smart-placement-prep.onrender.com/api/curriculum/subjects?dept=" + encodeURIComponent(dept))
         .then(function(res) { return res.json(); })
         .then(function(data) {
           if (!data.subjects || data.subjects.length === 0) {

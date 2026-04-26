@@ -63,7 +63,7 @@
     async function loadTest() {
       try {
         // Get notes content
-        const noteRes = await fetch("http://localhost:3000/api/test/note/" + encodeURIComponent(topic));
+        const noteRes = await fetch("https://smart-placement-prep.onrender.com/api/test/note/" + encodeURIComponent(topic));
         const noteData = await noteRes.json();
 
         let content = "";
@@ -74,7 +74,7 @@
         }
 
         // Generate questions using Groq AI
-        const qRes = await fetch("http://localhost:3000/api/test/generate-questions", {
+        const qRes = await fetch("https://smart-placement-prep.onrender.com/api/test/generate-questions", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ topic, subject, content })

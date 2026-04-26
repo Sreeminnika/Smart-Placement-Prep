@@ -128,7 +128,7 @@
     // Load text notes
     async function loadNotes() {
       try {
-        const response = await fetch("http://localhost:3000/api/test/note/" + encodeURIComponent(topic));
+        const response = await fetch("https://smart-placement-prep.onrender.com/api/test/note/" + encodeURIComponent(topic));
         const data = await response.json();
 
         if (response.ok && data.note.content) {
@@ -150,10 +150,10 @@
     // Load PDF
     async function loadPdf() {
       try {
-        const response = await fetch("http://localhost:3000/api/test/pdf/" + encodeURIComponent(topic));
+        const response = await fetch("https://smart-placement-prep.onrender.com/api/test/pdf/" + encodeURIComponent(topic));
         if (response.ok) {
           hasPdf = true;
-          const pdfUrl = "http://localhost:3000/api/test/pdf/" + encodeURIComponent(topic);
+          const pdfUrl = "https://smart-placement-prep.onrender.com/api/test/pdf/" + encodeURIComponent(topic);
           document.getElementById("pdf-viewer").src          = pdfUrl;
           document.getElementById("pdf-download-link").href  = pdfUrl;
           document.getElementById("pdf-container").style.display = "block";

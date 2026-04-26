@@ -107,7 +107,7 @@
 
       if (userData.email) {
         try {
-          const res = await fetch("http://localhost:3000/api/test/performance/" + userData.email);
+          const res = await fetch("https://smart-placement-prep.onrender.com/api/test/performance/" + userData.email);
           const data = await res.json();
           if (res.ok && data.scores && data.scores.length > 0) {
             allScores = data.scores.map(s => ({

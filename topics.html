@@ -46,7 +46,7 @@
     } else {
       subjectTitle.textContent = subject + " — Select a Topic";
 
-      fetch("http://localhost:3000/api/curriculum/topics?subject=" + encodeURIComponent(subject) +
+      fetch("https://smart-placement-prep.onrender.com/api/curriculum/topics?subject=" + encodeURIComponent(subject) +
             "&dept=" + encodeURIComponent(dept))
         .then(function(res) { return res.json(); })
         .then(function(data) {
